@@ -158,6 +158,7 @@
 
     #mophraMoreDropdown .mophra-sign-link {
       text-transform: lowercase !important;
+      cursor: pointer !important;
     }
 
     .mophra-frolov-icon {
@@ -331,8 +332,9 @@
       align-items: center !important;
     }
 
+    /* 🔧 AJUSTA AQUÍ EL TAMAÑO DE LA IMAGEN DEL SUBMENÚ "more" (ESCRITORIO) */
     .mophra-sub-img-link img {
-      height: clamp(20px, 3vw, 36px) !important;
+      height: clamp(32px, 4.4vw, 52px) !important;
       width: auto !important;
       display: block !important;
       object-fit: contain !important;
@@ -367,7 +369,7 @@
     }
 
     .mophra-sub-img-link:hover img {
-      transform: scale(1.05) !important;
+      transform: scale(1.06) !important;
       filter: brightness(1.15) !important;
     }
 
@@ -558,7 +560,8 @@
       #mophraMoreDropdown.submenu-open .mophra-submenu.more-submenu-horizontal { margin-left: 14px !important; }
       .mophra-submenu.more-submenu-horizontal .mophra-submenu-inner { gap: 14px !important; }
       .mophra-submenu.more-submenu-horizontal .mophra-sub-item { font-size: clamp(18px, 4.5vw, 26px) !important; }
-      .mophra-sub-img-link img { height: clamp(18px, 4.5vw, 26px) !important; }
+      /* 🔧 AJUSTA AQUÍ EL TAMAÑO DE LA IMAGEN DEL SUBMENÚ "more" (MÓVIL) */
+      .mophra-sub-img-link img { height: clamp(24px, 6vw, 36px) !important; }
 
       .clean-social-menu { top: 15px !important; right: 15px !important; }
       .menu-trigger-btn { width: 38px !important; height: 38px !important; }
@@ -852,6 +855,17 @@
               wrap.classList.toggle('submenu-open');
             };
           }
+
+          if (wrap.id === 'mophraMoreDropdown') {
+            const moreLink = wrap.querySelector('.mophra-sign-link');
+            if (moreLink) {
+              moreLink.onclick = (e) => {
+                e.preventDefault();
+                e.stopPropagation();
+                wrap.classList.toggle('submenu-open');
+              };
+            }
+          }
         });
 
         toggleBtn.onclick = (e) => {
@@ -860,7 +874,10 @@
         };
 
         if (overlay) overlay.onclick = (e) => { e.stopPropagation(); cerrarMenu(); };
-        navLinks.forEach(l => l.onclick = () => cerrarMenu());
+        navLinks.forEach(l => {
+          if (l.closest('#mophraMoreDropdown') && l.classList.contains('mophra-sign-link')) return;
+          l.onclick = () => cerrarMenu();
+        });
 
         let timer;
         function animarBoton() {
