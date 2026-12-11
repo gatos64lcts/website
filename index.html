@@ -33,7 +33,7 @@
       font-weight: normal;
       font-style: normal;
     }
-   html, body, #wrapper, #main, .container {
+    html, body, #wrapper, #main, .container {
       margin: 0;
       padding: 0;
       background-color: #F5260A; /* background red */
@@ -104,7 +104,7 @@
       z-index: 100000 !important; pointer-events: none !important;
       overflow-y: auto !important;
       overflow-x: hidden !important;
-      
+
       scrollbar-width: none !important;
       -ms-overflow-style: none !important;
     }
@@ -122,7 +122,7 @@
       display: block !important; color: #ffffff !important; text-decoration: none !important; text-transform: uppercase !important;
       font-weight: 900 !important; font-size: clamp(40px, 5.5vw, 80px) !important; line-height: 0.92 !important; letter-spacing: -2px !important;
       transform: translateX(-100vw) !important;
-      transform-origin: left center !important; width: max-content !important;
+      transform-origin: left center !important; width: max-content !important; max-width: 100% !important;
       pointer-events: none !important; visibility: hidden !important;
       transition: transform 0.4s cubic-bezier(0.77, 0, 0.175, 1), color 0.1s ease 0s, visibility 0s linear 0.4s !important;
     }
@@ -138,14 +138,27 @@
     .mophra-global-container.menu-open .mophra-sign-item:nth-child(3) { transition-delay: 0.29s, 0s, 0.29s !important; }
     .mophra-global-container.menu-open .mophra-sign-item:nth-child(4) { transition-delay: 0.36s, 0s, 0.36s !important; }
     .mophra-global-container.menu-open .mophra-sign-item:nth-child(5) { transition-delay: 0.43s, 0s, 0.43s !important; }
+    .mophra-global-container.menu-open .mophra-sign-item:nth-child(6) { transition-delay: 0.50s, 0s, 0.50s !important; }
 
     a.mophra-sign-item:hover, .mophra-sign-link:hover { color: #969696 !important; }
 
     /* 🎬 ICONO DE SUBMENÚ COMPARTIDO (ESTILO FROLOV) */
     .mophra-dropdown-wrapper { display: flex !important; flex-direction: column !important; align-items: flex-start !important; }
-    .mophra-sign-header { display: flex !important; align-items: center !important; justify-content: flex-start !important; gap: 18px !important; width: 100% !important; }
+    .mophra-sign-header { display: flex !important; align-items: center !important; justify-content: flex-start !important; gap: 18px !important; width: auto !important; flex-shrink: 0 !important; }
     .mophra-sign-link { color: inherit !important; text-decoration: none !important; }
     .mophra-submenu-toggle { background: none !important; border: none !important; cursor: pointer !important; padding: 0 !important; display: flex !important; align-items: center !important; }
+
+    /* 🔡 "more" EN MINÚSCULAS Y EN EL MISMO RENGLÓN */
+    #mophraMoreDropdown {
+      flex-direction: row !important;
+      align-items: center !important;
+      flex-wrap: nowrap !important;
+      text-transform: lowercase !important;
+    }
+
+    #mophraMoreDropdown .mophra-sign-link {
+      text-transform: lowercase !important;
+    }
 
     .mophra-frolov-icon {
       width: clamp(28px, 3.8vw, 44px) !important;
@@ -154,6 +167,7 @@
       flex-direction: column !important;
       justify-content: space-between !important;
       position: relative !important;
+      transition: transform 0.5s cubic-bezier(0.68, -0.55, 0.265, 1.55) !important;
     }
 
     .mophra-frolov-icon span {
@@ -167,6 +181,52 @@
     .mophra-frolov-icon .line-top { width: 40% !important; margin-left: auto !important; margin-right: 0 !important; }
     .mophra-frolov-icon .line-mid { width: 100% !important; margin-right: auto !important; }
     .mophra-frolov-icon .line-bot { width: 60% !important; margin-right: auto !important; }
+
+    /* ➕ BOTÓN DE "more" CERRADO: FORMA DE "+" */
+    #mophraMoreDropdown .mophra-frolov-icon {
+      width: clamp(24px, 3.2vw, 36px) !important;
+      height: clamp(24px, 3.2vw, 36px) !important;
+      justify-content: center !important;
+      align-items: center !important;
+      transform: rotate(0deg) !important;
+    }
+
+    #mophraMoreDropdown .mophra-frolov-icon .line-top {
+      position: absolute !important;
+      width: 100% !important;
+      margin: 0 !important;
+      transform: rotate(90deg) !important;
+    }
+
+    #mophraMoreDropdown .mophra-frolov-icon .line-mid {
+      position: absolute !important;
+      width: 100% !important;
+      margin: 0 !important;
+      transform: rotate(0deg) !important;
+    }
+
+    #mophraMoreDropdown .mophra-frolov-icon .line-bot {
+      position: absolute !important;
+      width: 100% !important;
+      margin: 0 !important;
+      opacity: 0 !important;
+      transform: scale(0) !important;
+    }
+
+    /* ➖ BOTÓN DE "more" ABIERTO: GIRA Y QUEDA EN "-" */
+    #mophraMoreDropdown.submenu-open .mophra-frolov-icon {
+      transform: rotate(180deg) !important;
+    }
+
+    #mophraMoreDropdown.submenu-open .mophra-frolov-icon .line-top {
+      opacity: 0 !important;
+      transform: rotate(90deg) scaleX(0) !important;
+    }
+
+    #mophraMoreDropdown.submenu-open .mophra-frolov-icon .line-mid {
+      opacity: 1 !important;
+      transform: rotate(0deg) !important;
+    }
 
     /* Comportamiento para RELEASES (Abre en X cruzada) */
     #mophraReleasesDropdown.submenu-open .mophra-frolov-icon .line-top {
@@ -190,8 +250,8 @@
       transform: translateY(calc(-1 * (clamp(20px, 3vw, 30px) / 2 - clamp(3px, 0.4vw, 5px) / 2))) !important;
     }
 
-    /* 🌟 SUBMENÚ FLUIDO BASADO EN GRID */
-    .mophra-submenu {
+    /* 🌟 SUBMENÚ FLUIDO VERTICAL (SOLO ARTISTS Y RELEASES) */
+    .mophra-submenu:not(.more-submenu-horizontal) {
       display: grid !important;
       grid-template-rows: 0fr !important;
       opacity: 0 !important;
@@ -201,7 +261,7 @@
       padding-right: 20px !important;
     }
 
-    .mophra-submenu-inner {
+    .mophra-submenu:not(.more-submenu-horizontal) .mophra-submenu-inner {
       min-height: 0 !important;
       overflow: hidden !important;
       display: flex !important;
@@ -209,10 +269,41 @@
       align-items: flex-start !important;
     }
 
-    .mophra-dropdown-wrapper.submenu-open .mophra-submenu { 
+    .mophra-dropdown-wrapper.submenu-open .mophra-submenu:not(.more-submenu-horizontal) {
       grid-template-rows: 1fr !important;
-      opacity: 1 !important; 
-      margin-top: 10px !important; 
+      opacity: 1 !important;
+      margin-top: 10px !important;
+    }
+
+    /* ➡️ SUBMENÚ HORIZONTAL EN EL MISMO RENGLÓN PARA "more" (SIN SALTO VERTICAL) */
+    .mophra-submenu.more-submenu-horizontal {
+      display: grid !important;
+      grid-template-rows: 1fr !important;
+      grid-template-columns: 0fr !important;
+      opacity: 0 !important;
+      overflow: hidden !important;
+      margin-top: 0 !important;
+      margin-left: 0 !important;
+      padding-right: 0 !important;
+      transition: grid-template-columns 0.45s cubic-bezier(0.25, 1, 0.5, 1), opacity 0.3s ease, margin-left 0.45s cubic-bezier(0.25, 1, 0.5, 1) !important;
+    }
+
+    .mophra-submenu.more-submenu-horizontal .mophra-submenu-inner {
+      min-width: 0 !important;
+      min-height: 0 !important;
+      overflow: hidden !important;
+      display: flex !important;
+      flex-direction: row !important;
+      flex-wrap: nowrap !important;
+      align-items: center !important;
+      gap: 24px !important;
+    }
+
+    #mophraMoreDropdown.submenu-open .mophra-submenu.more-submenu-horizontal {
+      grid-template-columns: 1fr !important;
+      opacity: 1 !important;
+      margin-left: 26px !important;
+      padding-right: 20px !important;
     }
 
     /* ✨ ESTILOS Y TRANSICIÓN DE CASCADA Y HOVER CORREGIDOS */
@@ -225,8 +316,27 @@
       display: block !important;
       opacity: 0 !important;
       transform: translate3d(0, -6px, 0) !important;
-      /* SALIDA RÁPIDA: 0.15s para que al quitar el puntero vuelva de inmediato */
       transition: color 0.15s ease, transform 0.12s cubic-bezier(0.15, 1, 0.3, 1), opacity 0.3s ease !important;
+    }
+
+    .mophra-submenu.more-submenu-horizontal .mophra-sub-item {
+      transform: translate3d(-14px, 0, 0) !important;
+      white-space: nowrap !important;
+      padding: 0 !important;
+      line-height: 1 !important;
+    }
+
+    .mophra-sub-img-link {
+      display: inline-flex !important;
+      align-items: center !important;
+    }
+
+    .mophra-sub-img-link img {
+      height: clamp(20px, 3vw, 36px) !important;
+      width: auto !important;
+      display: block !important;
+      object-fit: contain !important;
+      transition: transform 0.15s ease, filter 0.15s ease !important;
     }
 
     .mophra-dropdown-wrapper.submenu-open .mophra-sub-item {
@@ -246,7 +356,7 @@
     .mophra-dropdown-wrapper.submenu-open .mophra-sub-item:nth-child(9)  { transition-delay: 0.36s !important; }
     .mophra-dropdown-wrapper.submenu-open .mophra-sub-item:nth-child(10) { transition-delay: 0.40s !important; }
     .mophra-dropdown-wrapper.submenu-open .mophra-sub-item:nth-child(n+11) { transition-delay: 0.44s !important; }
-    
+
     /* 🔥 HOVER INMEDIATO Y SIN RETRASOS */
     .mophra-dropdown-wrapper.submenu-open .mophra-sub-item:hover,
     .mophra-sub-item:hover {
@@ -254,6 +364,11 @@
       transform: translate3d(1px, 0, 0) !important;
       transition: color 0.15s ease, transform 0.10s cubic-bezier(0.15, 1, 0.3, 1) !important;
       transition-delay: 0s !important;
+    }
+
+    .mophra-sub-img-link:hover img {
+      transform: scale(1.05) !important;
+      filter: brightness(1.15) !important;
     }
 
     .mophra-sub-item.artist-item {
@@ -440,6 +555,10 @@
       .mophra-sign-item { font-size: clamp(48px, 10vw, 58px) !important; }
       .mophra-sub-item { font-size: clamp(28px, 7vw, 34px) !important; }
       .mophra-signs-nav { padding-left: 15px !important; padding-top: 85px !important; }
+      #mophraMoreDropdown.submenu-open .mophra-submenu.more-submenu-horizontal { margin-left: 14px !important; }
+      .mophra-submenu.more-submenu-horizontal .mophra-submenu-inner { gap: 14px !important; }
+      .mophra-submenu.more-submenu-horizontal .mophra-sub-item { font-size: clamp(18px, 4.5vw, 26px) !important; }
+      .mophra-sub-img-link img { height: clamp(18px, 4.5vw, 26px) !important; }
 
       .clean-social-menu { top: 15px !important; right: 15px !important; }
       .menu-trigger-btn { width: 38px !important; height: 38px !important; }
@@ -565,6 +684,28 @@
 
       <a href="/demos" class="mophra-sign-item">DEMOS</a>
       <a href="/radio" class="mophra-sign-item">RADIO</a>
+
+      <!-- DESPLEGABLE HORIZONTAL EN EL MISMO RENGLÓN DE "more" -->
+      <div class="mophra-sign-item mophra-dropdown-wrapper" id="mophraMoreDropdown">
+        <div class="mophra-sign-header">
+          <a href="/more" class="mophra-sign-link">more</a>
+          <button type="button" class="mophra-submenu-toggle" id="mophraMoreToggle" aria-label="Toggle More Submenu">
+            <span class="mophra-frolov-icon">
+              <span class="line-top"></span>
+              <span class="line-mid"></span>
+              <span class="line-bot"></span>
+            </span>
+          </button>
+        </div>
+        <div class="mophra-submenu more-submenu-horizontal" id="mophraMoreSubmenu">
+          <div class="mophra-submenu-inner">
+            <a href="/more/videos" class="mophra-sub-item">videos</a>
+            <a href="/more/extra" class="mophra-sub-item mophra-sub-img-link">
+              <img src="../resources/life.png" alt="Extra">
+            </a>
+          </div>
+        </div>
+      </div>
     </nav>
   </div>
 
