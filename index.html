@@ -145,7 +145,7 @@
     .mophra-dropdown-wrapper { display: flex !important; flex-direction: column !important; align-items: flex-start !important; }
     .mophra-sign-header { display: flex !important; align-items: center !important; justify-content: flex-start !important; gap: 18px !important; width: auto !important; flex-shrink: 0 !important; }
     .mophra-sign-link { color: inherit !important; text-decoration: none !important; }
-    .mophra-submenu-toggle { background: none !important; border: none !important; cursor: pointer !important; padding: 0 !important; display: flex !important; align-items: center !important; }
+    .mophra-submenu-toggle { background: none !important; border: none !important; cursor: pointer !important; padding: 0 !important; display: flex !important; align-items: center !important; touch-action: manipulation !important; }
 
     /* 🔡 "more" EN MINÚSCULAS Y EN EL MISMO RENGLÓN */
     #mophraMoreDropdown {
@@ -153,11 +153,13 @@
       align-items: center !important;
       flex-wrap: nowrap !important;
       text-transform: lowercase !important;
+      touch-action: manipulation !important;
     }
 
     #mophraMoreDropdown .mophra-sign-link {
       text-transform: lowercase !important;
       cursor: pointer !important;
+      touch-action: manipulation !important;
     }
 
     .mophra-frolov-icon {
@@ -281,11 +283,13 @@
       grid-template-rows: 1fr !important;
       grid-template-columns: 0fr !important;
       opacity: 0 !important;
+      pointer-events: none !important;
+      visibility: hidden !important;
       overflow: visible !important;
       margin-top: 0 !important;
       margin-left: 0 !important;
       padding-right: 0 !important;
-      transition: grid-template-columns 0.45s cubic-bezier(0.25, 1, 0.5, 1), opacity 0.3s ease, margin-left 0.45s cubic-bezier(0.25, 1, 0.5, 1) !important;
+      transition: grid-template-columns 0.45s cubic-bezier(0.25, 1, 0.5, 1), opacity 0.3s ease, margin-left 0.45s cubic-bezier(0.25, 1, 0.5, 1), visibility 0s linear 0.45s !important;
     }
 
     .mophra-submenu.more-submenu-horizontal .mophra-submenu-inner {
@@ -302,8 +306,11 @@
     #mophraMoreDropdown.submenu-open .mophra-submenu.more-submenu-horizontal {
       grid-template-columns: 1fr !important;
       opacity: 1 !important;
+      pointer-events: auto !important;
+      visibility: visible !important;
       margin-left: 26px !important;
       padding-right: 24px !important;
+      transition: grid-template-columns 0.45s cubic-bezier(0.25, 1, 0.5, 1), opacity 0.3s ease, margin-left 0.45s cubic-bezier(0.25, 1, 0.5, 1), visibility 0s linear 0s !important;
     }
 
     /* ✨ ESTILOS Y TRANSICIÓN DE CASCADA Y HOVER CORREGIDOS */
@@ -324,6 +331,11 @@
       white-space: nowrap !important;
       padding: 0 !important;
       line-height: 1 !important;
+      pointer-events: none !important;
+    }
+
+    #mophraMoreDropdown.submenu-open .mophra-submenu.more-submenu-horizontal .mophra-sub-item {
+      pointer-events: auto !important;
     }
 
     /* ==========================================================
@@ -336,7 +348,6 @@
       overflow: visible !important;
     }
 
-    /* Sube o baja estos valores (px / vw) para hacer más grande o chica la imagen */
     .mophra-sub-img-link img {
       height: clamp(52px, 5.4vw, 72px) !important;
       width: auto !important;
@@ -565,7 +576,6 @@
       #mophraMoreDropdown.submenu-open .mophra-submenu.more-submenu-horizontal { margin-left: 14px !important; }
       .mophra-submenu.more-submenu-horizontal .mophra-submenu-inner { gap: 14px !important; }
       .mophra-submenu.more-submenu-horizontal .mophra-sub-item { font-size: clamp(18px, 4.5vw, 26px) !important; }
-      /* Ajuste dedicado de imagen en submenú "more" (móvil) */
       .mophra-sub-img-link img { height: clamp(34px, 7.5vw, 46px) !important; }
 
       .clean-social-menu { top: 15px !important; right: 15px !important; }
@@ -854,22 +864,37 @@
         dropdownWrappers.forEach(wrap => {
           const btn = wrap.querySelector('.mophra-submenu-toggle');
           if (btn) {
-            btn.onclick = (e) => {
+            const toggleHandler = (e) => {
               e.preventDefault();
               e.stopPropagation();
               wrap.classList.toggle('submenu-open');
             };
+            btn.addEventListener('click', toggleHandler, true);
           }
 
           if (wrap.id === 'mophraMoreDropdown') {
             const moreLink = wrap.querySelector('.mophra-sign-link');
             if (moreLink) {
-              moreLink.onclick = (e) => {
+              const moreToggleHandler = (e) => {
                 e.preventDefault();
                 e.stopPropagation();
+                e.stopImmediatePropagation();
                 wrap.classList.toggle('submenu-open');
               };
+              moreLink.addEventListener('click', moreToggleHandler, true);
             }
+
+            const subItems = wrap.querySelectorAll('.mophra-sub-item');
+            subItems.forEach(item => {
+              item.addEventListener('click', (e) => {
+                if (!wrap.classList.contains('submenu-open')) {
+                  e.preventDefault();
+                  e.stopPropagation();
+                  e.stopImmediatePropagation();
+                  wrap.classList.add('submenu-open');
+                }
+              }, true);
+            });
           }
         });
 
@@ -1036,6 +1061,7 @@
         });
 
         document.addEventListener('click', (e) => {
+            if (e.defaultPrevented) return;
             const link = e.target.closest('a');
             if (!link) return;
 
