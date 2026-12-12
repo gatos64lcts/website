@@ -102,8 +102,7 @@
       padding-top: 130px !important;
       padding-bottom: 30px !important; box-sizing: border-box !important;
       z-index: 100000 !important; pointer-events: none !important;
-      overflow-y: auto !important;
-      overflow-x: hidden !important;
+      overflow: hidden !important;
 
       scrollbar-width: none !important;
       -ms-overflow-style: none !important;
@@ -276,14 +275,13 @@
       margin-top: 10px !important;
     }
 
-    /* ➡️ SUBMENÚ HORIZONTAL EN EL MISMO RENGLÓN PARA "more" (SIN SALTO VERTICAL) */
+    /* ➡️ SUBMENÚ HORIZONTAL EN EL MISMO RENGLÓN PARA "more" (SIN SALTO VERTICAL NI SCROLL) */
     .mophra-submenu.more-submenu-horizontal {
       display: grid !important;
       grid-template-rows: 1fr !important;
       grid-template-columns: 0fr !important;
       opacity: 0 !important;
-      overflow-x: hidden !important;
-      overflow-y: visible !important;
+      overflow: visible !important;
       margin-top: 0 !important;
       margin-left: 0 !important;
       padding-right: 0 !important;
@@ -293,8 +291,7 @@
     .mophra-submenu.more-submenu-horizontal .mophra-submenu-inner {
       min-width: 0 !important;
       min-height: 0 !important;
-      overflow-x: hidden !important;
-      overflow-y: visible !important;
+      overflow: visible !important;
       display: flex !important;
       flex-direction: row !important;
       flex-wrap: nowrap !important;
@@ -336,6 +333,7 @@
       display: inline-flex !important;
       align-items: center !important;
       flex-shrink: 0 !important;
+      overflow: visible !important;
     }
 
     /* Sube o baja estos valores (px / vw) para hacer más grande o chica la imagen */
