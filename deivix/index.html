@@ -67,7 +67,7 @@
             left: 50%;
             transform: translate(-50%, -50%);
             display: flex;
-            align-items: center;
+            align-items: flex-start;
             justify-content: center;
             gap: 28px;
             z-index: 50;
@@ -78,7 +78,7 @@
         }
 
         .merch-header-bar.is-active {
-            top: 24px;
+            top: 0px;
             transform: translate(-50%, 0%);
             gap: 18px;
         }
@@ -94,16 +94,21 @@
             transform: scale(1);
             transform-origin: center center;
             will-change: transform;
-            transition: transform 0.7s cubic-bezier(0.22, 1, 0.36, 1);
+            transition:
+                transform 0.7s cubic-bezier(0.22, 1, 0.36, 1),
+                transform-origin 0.7s cubic-bezier(0.22, 1, 0.36, 1);
             flex-shrink: 0;
+            display: block;
         }
 
         .merch-header-bar.is-active .merch-hero-img {
+            transform-origin: top center;
             transform: scale(0.55);
         }
 
         /* --- ☰ IZQUIERDA DE LA IMAGEN: SALE DESDE ARRIBA --- */
         .merch-menu-lines {
+            margin-top: 24px;
             width: 30px;
             height: 20px;
             padding: 0;
@@ -143,7 +148,7 @@
 
         /* --- ✍️ DERECHA DE LA IMAGEN: "by jetrix" SALE DESDE ARRIBA --- */
         .merch-credit-text {
-            margin: 0;
+            margin: 25px 0 0 0;
             font-family: 'RelicusMono', monospace !important;
             font-size: 14px;
             line-height: 1;
@@ -174,20 +179,23 @@
             }
 
             .merch-header-bar.is-active {
-                top: 18px;
+                top: 0px;
                 gap: 12px;
             }
 
             .merch-header-bar.is-active .merch-hero-img {
+                transform-origin: top center;
                 transform: scale(0.58);
             }
 
             .merch-menu-lines {
+                margin-top: 18px;
                 width: 24px;
                 height: 16px;
             }
 
             .merch-credit-text {
+                margin-top: 19px;
                 font-size: 11px;
             }
         }
@@ -196,14 +204,12 @@
 <body>
 
     <header class="merch-header-bar" id="merchHeaderBar">
-        <!-- 3 líneas horizontales a la izquierda de la imagen -->
         <button type="button" class="merch-menu-lines" id="merchMenuBtn" aria-label="Abrir menú">
             <span></span>
             <span></span>
             <span></span>
         </button>
 
-        <!-- Imagen centrada que sube y se reduce al hacer clic -->
         <img
             src="../lifeart/lifeart-.gif"
             alt="MOPHRA Merch"
@@ -211,7 +217,6 @@
             id="merchHeroImg"
         >
 
-        <!-- Texto "by jetrix" a la derecha de la imagen -->
         <span class="merch-credit-text">by jetrix</span>
     </header>
 
@@ -227,10 +232,8 @@
     })();
     </script>
 
-    <!-- PRECARGA OPTIMIZADA DE LA CORTINA -->
     <link rel="preload" href="../../resources/cortina-000000.webp" as="image">
 
-    <!-- CORTINA METÁLICA DE TRANSICIÓN -->
     <div id="cortina-transicion" class="cortina-contenedor">
         <img src="../../resources/cortina-000000.webp" alt="Cargando..." class="cortina-imagen">
     </div>
