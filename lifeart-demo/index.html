@@ -51,7 +51,7 @@
 
         html,
         body {
-            background-color: #737373 !important;
+            background-color: #525050 !important;
             margin: 0;
             padding: 0;
             width: 100%;
@@ -77,8 +77,10 @@
             position: fixed;
             top: 50%;
             left: 50%;
-            width: min(340px, 68vw);
-            max-height: 58vh;
+            width: 340px;
+            height: 340px;
+            max-width: 68vw;
+            max-height: 68vw;
             object-fit: contain;
             cursor: pointer;
             pointer-events: auto;
@@ -96,10 +98,10 @@
             display: block;
         }
 
-        /* Al activarse: sube pegada al filo superior y se hace más pequeña */
+        /* Con 340px de alto y scale(0.26), el borde superior queda justo en y = 0 */
         .merch-header-bar.is-active .merch-hero-img {
-            top: calc(env(safe-area-inset-top, 0px) - 24px);
-            transform: translate3d(-50%, 0, 0) scale(0.27);
+            top: calc(env(safe-area-inset-top, 0px) - 125.8px);
+            transform: translate3d(-50%, 0, 0) scale(0.26);
             transform-origin: center center;
         }
 
@@ -197,12 +199,15 @@
         /* --- 📱 RESPONSIVO MÓVIL --- */
         @media (max-width: 768px) {
             .merch-hero-img {
-                width: min(260px, 64vw);
+                width: 260px;
+                height: 260px;
+                max-width: 64vw;
+                max-height: 64vw;
             }
 
             .merch-header-bar.is-active .merch-hero-img {
-                top: calc(env(safe-area-inset-top, 0px) - 20px);
-                transform: translate3d(-50%, 0, 0) scale(0.3);
+                top: calc(env(safe-area-inset-top, 0px) - 93.6px);
+                transform: translate3d(-50%, 0, 0) scale(0.28);
             }
 
             .merch-menu-lines {
