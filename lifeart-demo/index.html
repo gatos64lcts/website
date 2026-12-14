@@ -27,7 +27,7 @@
 
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-    <title>LIFEART DESING</title>
+    <title>MOPHRA | Merch</title>
 
     <link rel="icon" type="image/png" href="/icon.png">
 
@@ -103,6 +103,33 @@
             top: calc(env(safe-area-inset-top, 0px) - 125.8px);
             transform: translate3d(-50%, 0, 0) scale(0.26);
             transform-origin: center center;
+        }
+
+        /* --- 🔽 LEYENDA SUTIL DEBAJO DE LA IMAGEN GRANDE --- */
+        .merch-scroll-hint {
+            position: fixed;
+            top: calc(50% + 182px);
+            left: 50%;
+            margin: 0;
+            font-family: 'RelicusMono', monospace !important;
+            font-size: 11px;
+            line-height: 1;
+            letter-spacing: 0.8px;
+            color: rgba(255, 255, 255, 0.42);
+            text-transform: lowercase;
+            white-space: nowrap;
+            pointer-events: none;
+            user-select: none;
+            opacity: 1;
+            transform: translate3d(-50%, 0, 0);
+            transition:
+                opacity 0.35s ease,
+                transform 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+        }
+
+        .merch-header-bar.is-active .merch-scroll-hint {
+            opacity: 0;
+            transform: translate3d(-50%, 8px, 0);
         }
 
         /* --- ☰ COSTADO IZQUIERDO: ENTRADA SECUENCIAL LINEA POR LINEA (~1s) --- */
@@ -231,6 +258,11 @@
                 transform: translate3d(-50%, 0, 0) scale(0.28);
             }
 
+            .merch-scroll-hint {
+                top: calc(50% + 142px);
+                font-size: 10px;
+            }
+
             .merch-menu-lines {
                 top: calc(env(safe-area-inset-top, 0px) + 12px);
                 left: 16px;
@@ -263,6 +295,8 @@
             id="merchHeroImg"
         >
 
+        <p class="merch-scroll-hint" id="merchScrollHint">scroll para ver</p>
+
         <span class="merch-credit-text">by jetrix</span>
     </header>
 
@@ -272,9 +306,53 @@
         const heroImg = document.getElementById('merchHeroImg');
         if (!headerBar || !heroImg) return;
 
+        let touchStartY = 0;
+        let lockToggle = false;
+
+        function setActiveState(active) {
+            if (lockToggle) return;
+            const currentlyActive = headerBar.classList.contains('is-active');
+            if (currentlyActive === active) return;
+
+            lockToggle = true;
+            headerBar.classList.toggle('is-active', active);
+            setTimeout(() => {
+                lockToggle = false;
+            }, 350);
+        }
+
+        // Activar/alternar al hacer clic en la imagen
         heroImg.addEventListener('click', () => {
-            headerBar.classList.toggle('is-active');
+            const isActive = headerBar.classList.contains('is-active');
+            setActiveState(!isActive);
         });
+
+        // Scroll con rueda o trackpad (escritorio)
+        window.addEventListener('wheel', (e) => {
+            if (Math.abs(e.deltaY) < 12) return;
+            if (e.deltaY > 0) {
+                setActiveState(true);
+            } else if (e.deltaY < 0 && window.scrollY <= 2) {
+                setActiveState(false);
+            }
+        }, { passive: true });
+
+        // Deslizar dedo en móvil
+        window.addEventListener('touchstart', (e) => {
+            if (e.touches && e.touches.length > 0) {
+                touchStartY = e.touches[0].clientY;
+            }
+        }, { passive: true });
+
+        window.addEventListener('touchmove', (e) => {
+            if (!e.touches || e.touches.length === 0) return;
+            const deltaY = touchStartY - e.touches[0].clientY;
+            if (deltaY > 18) {
+                setActiveState(true);
+            } else if (deltaY < -18 && window.scrollY <= 2) {
+                setActiveState(false);
+            }
+        }, { passive: true });
     })();
     </script>
 
