@@ -27,7 +27,7 @@
 
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>MOPHRA | Merch</title>
+    <title>MOPHRA | life Merch</title>
 
     <link rel="icon" type="image/png" href="/icon.png">
 
@@ -52,37 +52,36 @@
             overflow-x: hidden;
         }
 
-        /* --- 🖼️ ESCENA DE IMAGEN CENTRADA -> CABECERA --- */
+        /* --- 🖼️ TRANSICIÓN SUAVE CENTRO -> CABECERA + ESCALA --- */
         .merch-stage {
             position: relative;
             width: 100%;
             min-height: 100vh;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            padding: 24px;
         }
 
         .merch-hero-img {
-            position: relative;
+            position: fixed;
+            top: 50%;
+            left: 50%;
             width: min(440px, 82vw);
             max-height: 70vh;
             object-fit: contain;
             cursor: pointer;
             user-select: none;
             -webkit-tap-highlight-color: transparent;
-            transform: translateY(0) scale(1);
-            transform-origin: top center;
-            transition: transform 0.55s cubic-bezier(0.22, 1, 0.36, 1);
+            transform: translate(-50%, -50%) scale(1);
+            transform-origin: center center;
+            will-change: top, transform;
+            transition:
+                top 0.65s cubic-bezier(0.22, 1, 0.36, 1),
+                transform 0.65s cubic-bezier(0.22, 1, 0.36, 1);
+            z-index: 50;
         }
 
         .merch-hero-img.is-header {
-            position: fixed;
             top: 24px;
             left: 50%;
-            transform: translateX(-50%) scale(0.62);
-            max-height: 28vh;
-            z-index: 50;
+            transform: translate(-50%, 0%) scale(0.64);
         }
 
         @media (max-width: 768px) {
@@ -92,7 +91,7 @@
 
             .merch-hero-img.is-header {
                 top: 18px;
-                transform: translateX(-50%) scale(0.66);
+                transform: translate(-50%, 0%) scale(0.68);
             }
         }
     </style>
@@ -101,7 +100,7 @@
 
     <main class="merch-stage" id="merchStage">
         <img
-            src="../../lifeart/lifeart-.gif"
+            src="../lifeart/lifeart-.gif"
             alt="MOPHRA Merch"
             class="merch-hero-img"
             id="merchHeroImg"
