@@ -1,0 +1,208 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
+    <meta http-equiv="Pragma" content="no-cache">
+    <meta http-equiv="Expires" content="0">
+    <meta name="referrer" content="strict-origin-when-cross-origin">
+
+    <script>
+      setInterval(async () => {
+        try {
+          const response = await fetch('./version.json?_=' + Date.now());
+          const data = await response.json();
+          const currentVersion = localStorage.getItem('mophra_version');
+          
+          if (!currentVersion) {
+            localStorage.setItem('mophra_version', data.version);
+          } else if (currentVersion !== data.version) {
+            localStorage.setItem('mophra_version', data.version);
+            window.location.reload();
+          }
+        } catch (err) {
+          // Silenciar errores de conexión temporal
+        }
+      }, 60000);
+    </script>
+
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MOPHRA | Merch</title>
+
+    <link rel="icon" type="image/png" href="/icon.png">
+
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+
+        *::selection,
+        ::selection {
+            background-color: #fae100 !important;
+            color: #030303 !important;
+        }
+
+        html,
+        body {
+            background-color: #000000 !important;
+            margin: 0;
+            padding: 0;
+            width: 100%;
+            min-height: 100vh;
+            overflow-x: hidden;
+        }
+
+        /* --- 🖼️ ESCENA DE IMAGEN CENTRADA -> CABECERA --- */
+        .merch-stage {
+            position: relative;
+            width: 100%;
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 24px;
+        }
+
+        .merch-hero-img {
+            position: relative;
+            width: min(440px, 82vw);
+            max-height: 70vh;
+            object-fit: contain;
+            cursor: pointer;
+            user-select: none;
+            -webkit-tap-highlight-color: transparent;
+            transform: translateY(0) scale(1);
+            transform-origin: top center;
+            transition: transform 0.55s cubic-bezier(0.22, 1, 0.36, 1);
+        }
+
+        .merch-hero-img.is-header {
+            position: fixed;
+            top: 24px;
+            left: 50%;
+            transform: translateX(-50%) scale(0.62);
+            max-height: 28vh;
+            z-index: 50;
+        }
+
+        @media (max-width: 768px) {
+            .merch-hero-img {
+                width: min(340px, 86vw);
+            }
+
+            .merch-hero-img.is-header {
+                top: 18px;
+                transform: translateX(-50%) scale(0.66);
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <main class="merch-stage" id="merchStage">
+        <img
+            src="../../resources/logojetrix.webp"
+            alt="MOPHRA Merch"
+            class="merch-hero-img"
+            id="merchHeroImg"
+        >
+    </main>
+
+    <script>
+    (function() {
+        const heroImg = document.getElementById('merchHeroImg');
+        if (!heroImg) return;
+
+        heroImg.addEventListener('click', () => {
+            heroImg.classList.toggle('is-header');
+        });
+    })();
+    </script>
+
+    <!-- PRECARGA OPTIMIZADA DE LA CORTINA -->
+    <link rel="preload" href="../../resources/cortina-000000.webp" as="image">
+
+    <!-- CORTINA METÁLICA DE TRANSICIÓN -->
+    <div id="cortina-transicion" class="cortina-contenedor">
+        <img src="../../resources/cortina-000000.webp" alt="Cargando..." class="cortina-imagen">
+    </div>
+
+    <style>
+        .cortina-contenedor {
+            position: fixed;
+            top: -15vh;
+            left: 0;
+            width: 100vw;
+            height: 115vh;
+            background-color: #1a1a1a;
+            z-index: 9999999 !important;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            overflow: hidden;
+            pointer-events: none;
+            transform: translateY(0%);
+        }
+
+        .cortina-contenedor.cerrar {
+            pointer-events: auto;
+            transform: translateY(0%);
+            transition: transform 0.5s cubic-bezier(0.18, 0.89, 0.32, 1.05) !important;
+        }
+
+        .cortina-contenedor.abrir {
+            transform: translateY(-100%);
+            transition: transform 0.7s cubic-bezier(0.6, -0.28, 0.735, 0.045) !important;
+        }
+
+        .cortina-imagen {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+    </style>
+
+    <script>
+        (function() {
+            const cortina = document.getElementById('cortina-transicion');
+
+            function abrirCortina() {
+                if (cortina) {
+                    cortina.classList.remove('cerrar');
+                    cortina.classList.add('abrir');
+                }
+            }
+
+            window.addEventListener('load', () => {
+                setTimeout(abrirCortina, 100);
+            });
+
+            window.addEventListener('pageshow', (event) => {
+                if (event.persisted && cortina) {
+                    cortina.classList.remove('cerrar');
+                    cortina.classList.add('abrir');
+                }
+            });
+
+            document.addEventListener('click', (e) => {
+                const link = e.target.closest('a');
+                if (!link) return;
+
+                const href = link.getAttribute('href');
+                if (href && (href.startsWith('/') || href.startsWith('.')) && !link.getAttribute('target') && !link.hasAttribute('download')) {
+                    e.preventDefault();
+                    
+                    if (cortina) {
+                        cortina.classList.remove('abrir');
+                        cortina.classList.add('cerrar');
+                    }
+
+                    setTimeout(() => {
+                        window.location.href = href;
+                    }, 500);
+                }
+            });
+        })();
+    </script>
+</body>
+</html>
