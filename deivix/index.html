@@ -72,15 +72,16 @@
             gap: 28px;
             z-index: 50;
             transition:
-                top 0.7s cubic-bezier(0.22, 1, 0.36, 1),
-                transform 0.7s cubic-bezier(0.22, 1, 0.36, 1),
-                gap 0.7s cubic-bezier(0.22, 1, 0.36, 1);
+                top 0.65s cubic-bezier(0.22, 1, 0.36, 1),
+                transform 0.65s cubic-bezier(0.22, 1, 0.36, 1),
+                gap 0.65s cubic-bezier(0.22, 1, 0.36, 1);
         }
 
+        /* Pegada al filo superior de la pantalla */
         .merch-header-bar.is-active {
-            top: 12px;
+            top: 0px;
             transform: translate(-50%, 0%);
-            gap: 6px;
+            gap: 8px;
         }
 
         /* Imagen principal */
@@ -93,27 +94,29 @@
             -webkit-tap-highlight-color: transparent;
             transform: scale(1);
             transform-origin: center center;
-            will-change: transform;
+            will-change: transform, margin;
             transition:
-                transform 0.7s cubic-bezier(0.22, 1, 0.36, 1),
-                transform-origin 0.7s cubic-bezier(0.22, 1, 0.36, 1),
-                margin 0.7s cubic-bezier(0.22, 1, 0.36, 1);
+                transform 0.65s cubic-bezier(0.22, 1, 0.36, 1),
+                transform-origin 0.65s cubic-bezier(0.22, 1, 0.36, 1),
+                margin 0.65s cubic-bezier(0.22, 1, 0.36, 1);
             flex-shrink: 0;
             display: block;
         }
 
-        /* Al escalar a 0.35, compensamos ligeramente los márgenes laterales para acercar los elementos */
+        /* Escala compacta y pegada al borde superior */
         .merch-header-bar.is-active .merch-hero-img {
-            transform-origin: center center;
-            transform: scale(0.35);
-            margin-left: -88px;
-            margin-right: -88px;
+            transform-origin: top center;
+            transform: scale(0.26);
+            margin-top: 0px;
+            margin-left: -104px;
+            margin-right: -104px;
+            margin-bottom: -245px;
         }
 
-        /* --- ☰ IZQUIERDA DE LA IMAGEN: SALE DESDE ARRIBA --- */
+        /* --- ☰ IZQUIERDA DE LA IMAGEN: ENTRADA ATRACTIVA --- */
         .merch-menu-lines {
-            width: 28px;
-            height: 18px;
+            width: 26px;
+            height: 17px;
             padding: 0;
             background: transparent;
             border: none;
@@ -124,10 +127,12 @@
             cursor: pointer;
             pointer-events: none;
             opacity: 0;
-            transform: translateY(-18px);
+            filter: blur(4px);
+            transform: translate(-16px, -6px) scale(0.9);
             transition:
-                opacity 0.45s ease 0.2s,
-                transform 0.55s cubic-bezier(0.22, 1, 0.36, 1) 0.2s;
+                opacity 0.4s ease 0.16s,
+                filter 0.45s ease 0.16s,
+                transform 0.55s cubic-bezier(0.16, 1, 0.3, 1) 0.16s;
             flex-shrink: 0;
         }
 
@@ -137,45 +142,57 @@
             height: 2.2px;
             background-color: #ffffff;
             border-radius: 2px;
-            transition: background-color 0.2s ease;
+            transition: background-color 0.2s ease, transform 0.25s ease;
         }
 
         .merch-menu-lines:hover span {
             background-color: #fae100;
         }
 
+        .merch-menu-lines:hover span:first-child {
+            transform: translateX(2px);
+        }
+
+        .merch-menu-lines:hover span:last-child {
+            transform: translateX(-2px);
+        }
+
         .merch-header-bar.is-active .merch-menu-lines {
             opacity: 1;
-            transform: translateY(0);
+            filter: blur(0);
+            transform: translate(0, 0) scale(1);
             pointer-events: auto;
         }
 
-        /* --- ✍️ DERECHA DE LA IMAGEN: "by jetrix" SALE DESDE ARRIBA --- */
+        /* --- ✍️ DERECHA DE LA IMAGEN: ENTRADA ATRACTIVA --- */
         .merch-credit-text {
             margin: 0;
             display: inline-flex;
             align-items: center;
-            height: 18px;
+            height: 17px;
             font-family: 'RelicusMono', monospace !important;
             font-size: 13px;
             line-height: 1;
             color: #ffffff;
             text-transform: none !important;
-            letter-spacing: 0.4px;
+            letter-spacing: 0.5px;
             white-space: nowrap;
             user-select: text;
             pointer-events: none;
             opacity: 0;
-            transform: translateY(-18px);
+            filter: blur(4px);
+            transform: translate(16px, -6px);
             transition:
-                opacity 0.45s ease 0.2s,
-                transform 0.55s cubic-bezier(0.22, 1, 0.36, 1) 0.2s;
+                opacity 0.42s ease 0.24s,
+                filter 0.48s ease 0.24s,
+                transform 0.58s cubic-bezier(0.16, 1, 0.3, 1) 0.24s;
             flex-shrink: 0;
         }
 
         .merch-header-bar.is-active .merch-credit-text {
             opacity: 1;
-            transform: translateY(0);
+            filter: blur(0);
+            transform: translate(0, 0);
             pointer-events: auto;
         }
 
@@ -186,15 +203,17 @@
             }
 
             .merch-header-bar.is-active {
-                top: 10px;
-                gap: 4px;
+                top: 0px;
+                gap: 6px;
             }
 
             .merch-header-bar.is-active .merch-hero-img {
-                transform-origin: center center;
-                transform: scale(0.38);
-                margin-left: -64px;
-                margin-right: -64px;
+                transform-origin: top center;
+                transform: scale(0.28);
+                margin-top: 0px;
+                margin-left: -76px;
+                margin-right: -76px;
+                margin-bottom: -175px;
             }
 
             .merch-menu-lines {
