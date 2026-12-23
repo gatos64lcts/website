@@ -100,9 +100,12 @@
       display: flex !important; flex-direction: column !important; align-items: flex-start !important;
       padding-left: 40px !important;
       padding-top: 130px !important;
-      padding-bottom: 30px !important; box-sizing: border-box !important;
+      padding-bottom: 90px !important; box-sizing: border-box !important;
       z-index: 100000 !important; pointer-events: none !important;
-      overflow: hidden !important;
+      overflow-y: auto !important;
+      overflow-x: hidden !important;
+      -webkit-overflow-scrolling: touch !important;
+      overscroll-behavior: contain !important;
 
       scrollbar-width: none !important;
       -ms-overflow-style: none !important;
@@ -572,7 +575,7 @@
       .mophra-svg-element { width: 36px !important; height: 36px !important; }
       .mophra-sign-item { font-size: clamp(48px, 10vw, 58px) !important; }
       .mophra-sub-item { font-size: clamp(28px, 7vw, 34px) !important; }
-      .mophra-signs-nav { padding-left: 15px !important; padding-top: 85px !important; }
+      .mophra-signs-nav { padding-left: 15px !important; padding-top: 85px !important; padding-bottom: 70px !important; }
       #mophraMoreDropdown.submenu-open .mophra-submenu.more-submenu-horizontal { margin-left: 14px !important; }
       .mophra-submenu.more-submenu-horizontal .mophra-submenu-inner { gap: 14px !important; }
       .mophra-submenu.more-submenu-horizontal .mophra-sub-item { font-size: clamp(18px, 4.5vw, 26px) !important; }
@@ -1068,7 +1071,7 @@
             const href = link.getAttribute('href');
             if (href && (href.startsWith('/') || href.startsWith('.')) && !link.getAttribute('target') && !link.hasAttribute('download')) {
                 e.preventDefault();
-                
+
                 if (cortina) {
                     cortina.classList.remove('abrir');
                     cortina.classList.add('cerrar');
