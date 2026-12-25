@@ -250,8 +250,6 @@
         url: 'https://tu-sitio-web.com/lacrablack',
         spineColor: '#F5260A',
         spineText: '#ffffff',
-        caseTint: '#dbeafe',
-        caseTintStrength: 0.45,
         coverUrl: 'https://picsum.photos/id/1025/1024/1024',
         backUrl:  'https://picsum.photos/id/1084/1024/1024',
         discUrl:  'https://picsum.photos/id/1069/1024/1024',
@@ -262,8 +260,6 @@
         url: 'https://tu-sitio-web.com/atrox',
         spineColor: '#fae100',
         spineText: '#0a0a0c',
-        caseTint: '#e2e8f0',
-        caseTintStrength: 0.35,
         coverUrl: 'https://picsum.photos/id/1015/1024/1024',
         backUrl:  'https://picsum.photos/id/1016/1024/1024',
         discUrl:  'https://picsum.photos/id/1018/1024/1024',
@@ -274,8 +270,6 @@
         url: 'https://tu-sitio-web.com/kraitx',
         spineColor: '#0ea5e9',
         spineText: '#ffffff',
-        caseTint: '#cffafe',
-        caseTintStrength: 0.4,
         coverUrl: 'https://picsum.photos/id/1039/1024/1024',
         backUrl:  'https://picsum.photos/id/1040/1024/1024',
         discUrl:  'https://picsum.photos/id/1041/1024/1024',
@@ -286,8 +280,6 @@
         url: 'https://tu-sitio-web.com/mozvy',
         spineColor: '#e5e7eb',
         spineText: '#111111',
-        caseTint: '#f1f5f9',
-        caseTintStrength: 0.5,
         coverUrl: 'https://picsum.photos/id/1050/1024/1024',
         backUrl:  'https://picsum.photos/id/1051/1024/1024',
         discUrl:  'https://picsum.photos/id/1052/1024/1024',
@@ -335,14 +327,14 @@
     renderer.setSize(innerWidth, innerHeight);
     renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
     renderer.toneMapping = THREE.ACESFilmicToneMapping;
-    renderer.toneMappingExposure = 1.15;
+    renderer.toneMappingExposure = 1.08;
     document.body.appendChild(renderer.domElement);
 
     const pmrem = new THREE.PMREMGenerator(renderer);
     scene.environment = pmrem.fromScene(new RoomEnvironment(), 0.04).texture;
 
-    scene.add(new THREE.AmbientLight(0xffffff, 0.28));
-    const key = new THREE.DirectionalLight(0xffffff, 2.2);
+    scene.add(new THREE.AmbientLight(0xffffff, 0.22));
+    const key = new THREE.DirectionalLight(0xffffff, 2.25);
     key.position.set(3.5, 4.5, 5);
     scene.add(key);
 
@@ -351,6 +343,112 @@
       const t = loader.load(url);
       t.colorSpace = THREE.SRGBColorSpace;
       return t;
+    }
+
+    // Generador pseudo-aleatorio con semilla para que cada recarga o case sea distinto
+    function makeRng(seed) {
+      let s = (seed >>> 0) || 1;
+      return () => {
+        s = (s * 1664525 + 1013904223) >>> 0;
+        return s / 4294967296;
+      };
+    }
+
+    // Tintes de acrílico realistas (incluye amarillento viejo, azulado, humo y neutro)
+    const RANDOM_CASE_TINTS = [
+      '#ffffff', // cristal neutro
+      '#dbeafe', // azulado frío
+      '#fef3c7', // amarillento clásico (acrílico envejecido)
+      '#f5f0e1', // humo cálido
+      '#e2e8f0', // gris claro
+      '#cffafe'  // cyan sutil
+    ];
+
+    // Crea mapas procedurales únicos de rayones, polvo y neblina para cada estuche
+    function makeCaseAgingMaps(seed) {
+      const rng = makeRng(seed);
+      const size = 512;
+
+      // 1) Alpha / overlay de rayones y polvo
+      const wearCanvas = document.createElement('canvas');
+      wearCanvas.width = wearCanvas.height = size;
+      const wg = wearCanvas.getContext('2d');
+      wg.clearRect(0, 0, size, size);
+
+      // 2) Roughness / Bump (fondo liso oscuro, rayones/polvo más rugosos y claros)
+      const roughCanvas = document.createElement('canvas');
+      roughCanvas.width = roughCanvas.height = size;
+      const rg = roughCanvas.getContext('2d');
+      const baseRough = Math.floor(22 + rng() * 34); // unos más nuevos, otros más opacos
+      rg.fillStyle = `rgb(${baseRough},${baseRough},${baseRough})`;
+      rg.fillRect(0, 0, size, size);
+
+      // Neblina suave en esquinas / zonas de uso
+      const hazeCount = 2 + Math.floor(rng() * 4);
+      for (let i = 0; i < hazeCount; i++) {
+        const hx = rng() * size;
+        const hy = rng() * size;
+        const hr = 70 + rng() * 140;
+        const grad = rg.createRadialGradient(hx, hy, 4, hx, hy, hr);
+        grad.addColorStop(0, `rgba(180,180,180,${0.08 + rng() * 0.14})`);
+        grad.addColorStop(1, 'rgba(180,180,180,0)');
+        rg.fillStyle = grad;
+        rg.fillRect(0, 0, size, size);
+      }
+
+      // Rayones largos y micro-rayones aleatorios
+      const scratchCount = 28 + Math.floor(rng() * 55);
+      for (let i = 0; i < scratchCount; i++) {
+        const x = rng() * size;
+        const y = rng() * size;
+        const len = 18 + rng() * 185;
+        const ang = rng() * Math.PI * 2;
+        const x2 = x + Math.cos(ang) * len;
+        const y2 = y + Math.sin(ang) * len;
+        const alpha = 0.08 + rng() * 0.34;
+        const lw = rng() > 0.85 ? 1.35 : 0.55 + rng() * 0.5;
+
+        wg.beginPath();
+        wg.moveTo(x, y);
+        wg.lineTo(x2, y2);
+        wg.strokeStyle = `rgba(255,255,255,${alpha})`;
+        wg.lineWidth = lw;
+        wg.stroke();
+
+        rg.beginPath();
+        rg.moveTo(x, y);
+        rg.lineTo(x2, y2);
+        rg.strokeStyle = `rgba(235,235,235,${0.25 + rng() * 0.55})`;
+        rg.lineWidth = lw + 0.3;
+        rg.stroke();
+      }
+
+      // Polvo y motas finas
+      const dustCount = 120 + Math.floor(rng() * 200);
+      for (let i = 0; i < dustCount; i++) {
+        const dx = rng() * size;
+        const dy = rng() * size;
+        const r = 0.4 + rng() * 1.4;
+        wg.fillStyle = `rgba(255,255,255,${0.09 + rng() * 0.38})`;
+        wg.fillRect(dx, dy, r, r);
+
+        rg.fillStyle = `rgba(210,210,210,${0.2 + rng() * 0.45})`;
+        rg.fillRect(dx, dy, r, r);
+      }
+
+      const wearTex = new THREE.CanvasTexture(wearCanvas);
+      wearTex.colorSpace = THREE.SRGBColorSpace;
+      const roughTex = new THREE.CanvasTexture(roughCanvas);
+
+      return {
+        wearTex,
+        roughTex,
+        bumpTex: roughTex,
+        tintHex: RANDOM_CASE_TINTS[Math.floor(rng() * RANDOM_CASE_TINTS.length)],
+        tintStrength: 0.12 + rng() * 0.24,
+        wearOpacity: 0.22 + rng() * 0.34,
+        yellowEdge: rng() > 0.45 // algunos cases con bisagra/borde ligeramente amarillento
+      };
     }
 
     function makeRoundedShape(width, height, radius) {
@@ -504,18 +602,18 @@
       c.width = c.height = 512;
       const g = c.getContext('2d');
       const grad = g.createConicGradient(0.4, 256, 256);
-      grad.addColorStop(0.00, '#9be7ff');
-      grad.addColorStop(0.14, '#e6b8ff');
-      grad.addColorStop(0.28, '#fff099');
-      grad.addColorStop(0.45, '#8affd4');
-      grad.addColorStop(0.62, '#ff9ec7');
-      grad.addColorStop(0.80, '#b5c7ff');
-      grad.addColorStop(1.00, '#9be7ff');
+      grad.addColorStop(0.00, '#00e5ff');
+      grad.addColorStop(0.14, '#c400ff');
+      grad.addColorStop(0.28, '#ffe600');
+      grad.addColorStop(0.45, '#00ff9d');
+      grad.addColorStop(0.62, '#ff007a');
+      grad.addColorStop(0.80, '#2962ff');
+      grad.addColorStop(1.00, '#00e5ff');
       g.fillStyle = grad;
       g.fillRect(0, 0, 512, 512);
-      for (let r = 62; r < 252; r += 2.5) {
-        g.strokeStyle = r % 5 === 0 ? 'rgba(255,255,255,0.22)' : 'rgba(10,14,24,0.28)';
-        g.lineWidth = 1;
+      for (let r = 62; r < 252; r += 2.2) {
+        g.strokeStyle = r % 4.4 < 2.2 ? 'rgba(255,255,255,0.26)' : 'rgba(4,6,14,0.52)';
+        g.lineWidth = 1.1;
         g.beginPath();
         g.arc(256, 256, r, 0, Math.PI * 2);
         g.stroke();
@@ -535,6 +633,7 @@
       lidGeo: makeBeveledCaseGeometry(W, H, LID_D, 0.06, LID_BEVEL, 0.014, 6),
       backGeo: makeRoundedArtworkGeometry(W - 0.16, H - 0.16, 0.045),
       frontGeo: makeRoundedArtworkGeometry(W - 0.24, H - 0.24, 0.04),
+      wearOverlayGeo: makeRoundedArtworkGeometry(W - 0.04, H - 0.04, 0.055),
       wellGeo: (() => {
         const s = makeRoundedShape(W - 0.18, H - 0.18, 0.04);
         const h = new THREE.Path();
@@ -562,13 +661,13 @@
     const trayBodyMat = new THREE.MeshPhysicalMaterial({
       color: 0x121418, roughness: 0.42, metalness: 0.12, clearcoat: 0.45, clearcoatRoughness: 0.25
     });
-    const hingeMat = new THREE.MeshPhysicalMaterial({
-      color: 0x22252b, roughness: 0.35, metalness: 0.15, clearcoat: 0.5
-    });
 
     function createCase(album, index) {
       const group = new THREE.Group();
       group.userData.index = index;
+
+      // Semilla única por case (si quieres que cambie en cada F5)
+      const aging = makeCaseAgingMaps(Math.floor(Math.random() * 1e9) + index * 9973);
 
       const coverTex = loadTex(album.coverUrl);
       const backTex  = loadTex(album.backUrl || album.coverUrl);
@@ -586,11 +685,26 @@
 
       const backPlane = new THREE.Mesh(
         shared.backGeo,
-        new THREE.MeshStandardMaterial({ map: backTex, roughness: 0.5, polygonOffset: true, polygonOffsetFactor: -1 })
+        new THREE.MeshStandardMaterial({ map: backTex, roughness: 0.45, envMapIntensity: 0.7, polygonOffset: true, polygonOffsetFactor: -1 })
       );
       backPlane.rotation.y = Math.PI;
       backPlane.position.z = -TRAY_D - 0.001;
       group.add(backPlane);
+
+      // Rayones sutiles también en la parte trasera
+      const backWear = new THREE.Mesh(
+        shared.wearOverlayGeo,
+        new THREE.MeshBasicMaterial({
+          map: aging.wearTex,
+          transparent: true,
+          opacity: aging.wearOpacity * 0.7,
+          blending: THREE.AdditiveBlending,
+          depthWrite: false
+        })
+      );
+      backWear.rotation.y = Math.PI;
+      backWear.position.z = -TRAY_D - 0.004;
+      group.add(backWear);
 
       const trayInner = new THREE.Group();
       trayInner.position.set(0, 0, 0.002);
@@ -627,8 +741,9 @@
       discGroup.add(discFace);
 
       const discBack = new THREE.Mesh(shared.discGeo, new THREE.MeshPhysicalMaterial({
-        map: shared.dataLayerTex, roughnessMap: shared.discRough, metalness: 0.92, roughness: 0.16,
-        clearcoat: 1.0, clearcoatRoughness: 0.08, iridescence: 1.0, iridescenceIOR: 1.45, side: THREE.FrontSide
+        map: shared.dataLayerTex, roughnessMap: shared.discRough, metalness: 0.78, roughness: 0.18,
+        clearcoat: 1.0, clearcoatRoughness: 0.05, iridescence: 1.0, iridescenceIOR: 1.75,
+        envMapIntensity: 0.75, side: THREE.FrontSide
       }));
       discBack.rotation.y = Math.PI;
       discBack.position.z = -0.006;
@@ -644,36 +759,79 @@
       lidPivot.position.set(trayLeftX, 0, 0);
       group.add(lidPivot);
 
-      const tintColor = new THREE.Color(album.caseTint || '#ffffff');
-      const tintedCrystalColor = new THREE.Color('#ffffff').lerp(tintColor, THREE.MathUtils.clamp(album.caseTintStrength ?? 0.45, 0, 1));
+      // Tinte aleatorio por case (o respeta album.caseTint si decides fijarlo)
+      const tintColor = new THREE.Color(album.caseTint || aging.tintHex);
+      const tintStrength = album.caseTintStrength !== undefined
+        ? THREE.MathUtils.clamp(album.caseTintStrength * 0.4, 0, 0.3)
+        : aging.tintStrength;
+      const tintedCrystalColor = new THREE.Color('#ffffff').lerp(tintColor, tintStrength);
       const lidCenterX = (W / 2) + LID_BEVEL;
 
+      // Portada externa nítida y con buen contraste
       const frontArt = new THREE.Mesh(shared.frontGeo, new THREE.MeshStandardMaterial({
-        map: coverTex, roughness: 0.42, transparent: false, depthWrite: true
+        map: coverTex, roughness: 0.32, metalness: 0.04, envMapIntensity: 0.65,
+        transparent: false, depthWrite: true
       }));
       frontArt.position.set(lidCenterX, 0, LID_D + 0.002);
       frontArt.renderOrder = 1;
       lidPivot.add(frontArt);
 
+      // Tapa cristalina con roughnessMap y bumpMap procedural (rayones + polvo + neblina)
       const lidFrame = new THREE.Mesh(shared.lidGeo, new THREE.MeshPhysicalMaterial({
-        color: tintedCrystalColor, transparent: true, opacity: 0.22, roughness: 0.18,
-        metalness: 0.02, clearcoat: 1.0, clearcoatRoughness: 0.08, ior: 1.49,
-        reflectivity: 0.9, envMapIntensity: 1.45, depthWrite: false
+        color: tintedCrystalColor,
+        roughnessMap: aging.roughTex,
+        bumpMap: aging.bumpTex,
+        bumpScale: 0.004,
+        transparent: true,
+        opacity: 0.12,
+        roughness: 0.85,
+        metalness: 0.02,
+        clearcoat: 1.0,
+        clearcoatRoughness: 0.08,
+        clearcoatRoughnessMap: aging.roughTex,
+        ior: 1.49,
+        reflectivity: 0.88,
+        envMapIntensity: 0.95,
+        depthWrite: false
       }));
       lidFrame.position.set(lidCenterX, 0, LID_D / 2);
       lidFrame.renderOrder = 2;
       lidPivot.add(lidFrame);
 
+      // Capa visible de micro-rayones y polvo sobre el frente del acrílico
+      const frontWear = new THREE.Mesh(
+        shared.wearOverlayGeo,
+        new THREE.MeshBasicMaterial({
+          map: aging.wearTex,
+          transparent: true,
+          opacity: aging.wearOpacity,
+          blending: THREE.AdditiveBlending,
+          depthWrite: false
+        })
+      );
+      frontWear.position.set(lidCenterX, 0, LID_D + 0.008);
+      frontWear.renderOrder = 3;
+      lidPivot.add(frontWear);
+
+      // Cara interna opaca para evitar ver los álbumes del fondo al abrir el case
       const frontArtBack = new THREE.Mesh(shared.frontGeo, new THREE.MeshStandardMaterial({
         map: coverTex,
-        color: tintedCrystalColor.clone().lerp(new THREE.Color(0xffffff), 0.2),
-        roughness: 0.72, transparent: false, depthWrite: true
+        color: tintedCrystalColor.clone().lerp(new THREE.Color(0xffffff), 0.25),
+        roughness: 0.65, envMapIntensity: 0.65, transparent: false, depthWrite: true
       }));
       frontArtBack.scale.x = -1;
       frontArtBack.rotation.y = Math.PI;
       frontArtBack.position.set(lidCenterX, 0, -0.002);
       frontArtBack.renderOrder = 1;
       lidPivot.add(frontArtBack);
+
+      // Bisagras con leve variación de envejecimiento/amarillento
+      const hingeMat = new THREE.MeshPhysicalMaterial({
+        color: aging.yellowEdge ? 0x2c2922 : 0x22252b,
+        roughness: aging.yellowEdge ? 0.42 : 0.35,
+        metalness: 0.14,
+        clearcoat: 0.5
+      });
 
       [H / 2 - 0.19, -(H / 2 - 0.19)].forEach(hy => {
         const trayTab = new THREE.Mesh(shared.hingeTabGeo, hingeMat);
