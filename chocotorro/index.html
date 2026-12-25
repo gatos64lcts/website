@@ -287,8 +287,24 @@
       }
     ];
 
-    const INSPECT_CAM_Z = 7.4;
     const SHELF_CAM_Z = 6.2;
+
+    function isMobileViewport() {
+      return innerWidth <= 600 || innerHeight > innerWidth;
+    }
+
+    function getInspectCamZ() {
+      if (innerWidth > 600 && innerWidth >= innerHeight) return 7.4;
+      const aspect = Math.max(0.45, innerWidth / Math.max(1, innerHeight));
+      // Mantiene el case y el disco abierto respirando en pantallas verticales
+      return THREE.MathUtils.clamp(7.4 / Math.pow(aspect, 0.58), 10.5, 14.5);
+    }
+
+    function getInspectTargetPos() {
+      return innerWidth <= 600
+        ? new THREE.Vector3(0.05, -0.04, 0.15)
+        : new THREE.Vector3(-0.35, 0, 0.25);
+    }
 
     const albumTitle = document.getElementById('albumTitle');
     const viewControls = document.getElementById('viewControls');
@@ -369,21 +385,18 @@
       const rng = makeRng(seed);
       const size = 512;
 
-      // 1) Alpha / overlay de rayones y polvo
       const wearCanvas = document.createElement('canvas');
       wearCanvas.width = wearCanvas.height = size;
       const wg = wearCanvas.getContext('2d');
       wg.clearRect(0, 0, size, size);
 
-      // 2) Roughness / Bump (fondo liso oscuro, rayones/polvo más rugosos y claros)
       const roughCanvas = document.createElement('canvas');
       roughCanvas.width = roughCanvas.height = size;
       const rg = roughCanvas.getContext('2d');
-      const baseRough = Math.floor(22 + rng() * 34); // unos más nuevos, otros más opacos
+      const baseRough = Math.floor(22 + rng() * 34);
       rg.fillStyle = `rgb(${baseRough},${baseRough},${baseRough})`;
       rg.fillRect(0, 0, size, size);
 
-      // Neblina suave en esquinas / zonas de uso
       const hazeCount = 2 + Math.floor(rng() * 4);
       for (let i = 0; i < hazeCount; i++) {
         const hx = rng() * size;
@@ -396,7 +409,6 @@
         rg.fillRect(0, 0, size, size);
       }
 
-      // Rayones largos y micro-rayones aleatorios
       const scratchCount = 28 + Math.floor(rng() * 55);
       for (let i = 0; i < scratchCount; i++) {
         const x = rng() * size;
@@ -423,7 +435,6 @@
         rg.stroke();
       }
 
-      // Polvo y motas finas
       const dustCount = 120 + Math.floor(rng() * 200);
       for (let i = 0; i < dustCount; i++) {
         const dx = rng() * size;
@@ -447,7 +458,7 @@
         tintHex: RANDOM_CASE_TINTS[Math.floor(rng() * RANDOM_CASE_TINTS.length)],
         tintStrength: 0.12 + rng() * 0.24,
         wearOpacity: 0.22 + rng() * 0.34,
-        yellowEdge: rng() > 0.45 // algunos cases con bisagra/borde ligeramente amarillento
+        yellowEdge: rng() > 0.45
       };
     }
 
@@ -666,7 +677,6 @@
       const group = new THREE.Group();
       group.userData.index = index;
 
-      // Semilla única por case (si quieres que cambie en cada F5)
       const aging = makeCaseAgingMaps(Math.floor(Math.random() * 1e9) + index * 9973);
 
       const coverTex = loadTex(album.coverUrl);
@@ -691,7 +701,6 @@
       backPlane.position.z = -TRAY_D - 0.001;
       group.add(backPlane);
 
-      // Rayones sutiles también en la parte trasera
       const backWear = new THREE.Mesh(
         shared.wearOverlayGeo,
         new THREE.MeshBasicMaterial({
@@ -759,7 +768,6 @@
       lidPivot.position.set(trayLeftX, 0, 0);
       group.add(lidPivot);
 
-      // Tinte aleatorio por case (o respeta album.caseTint si decides fijarlo)
       const tintColor = new THREE.Color(album.caseTint || aging.tintHex);
       const tintStrength = album.caseTintStrength !== undefined
         ? THREE.MathUtils.clamp(album.caseTintStrength * 0.4, 0, 0.3)
@@ -767,7 +775,6 @@
       const tintedCrystalColor = new THREE.Color('#ffffff').lerp(tintColor, tintStrength);
       const lidCenterX = (W / 2) + LID_BEVEL;
 
-      // Portada externa nítida y con buen contraste
       const frontArt = new THREE.Mesh(shared.frontGeo, new THREE.MeshStandardMaterial({
         map: coverTex, roughness: 0.32, metalness: 0.04, envMapIntensity: 0.65,
         transparent: false, depthWrite: true
@@ -776,7 +783,6 @@
       frontArt.renderOrder = 1;
       lidPivot.add(frontArt);
 
-      // Tapa cristalina con roughnessMap y bumpMap procedural (rayones + polvo + neblina)
       const lidFrame = new THREE.Mesh(shared.lidGeo, new THREE.MeshPhysicalMaterial({
         color: tintedCrystalColor,
         roughnessMap: aging.roughTex,
@@ -798,7 +804,6 @@
       lidFrame.renderOrder = 2;
       lidPivot.add(lidFrame);
 
-      // Capa visible de micro-rayones y polvo sobre el frente del acrílico
       const frontWear = new THREE.Mesh(
         shared.wearOverlayGeo,
         new THREE.MeshBasicMaterial({
@@ -813,7 +818,6 @@
       frontWear.renderOrder = 3;
       lidPivot.add(frontWear);
 
-      // Cara interna opaca para evitar ver los álbumes del fondo al abrir el case
       const frontArtBack = new THREE.Mesh(shared.frontGeo, new THREE.MeshStandardMaterial({
         map: coverTex,
         color: tintedCrystalColor.clone().lerp(new THREE.Color(0xffffff), 0.25),
@@ -825,7 +829,6 @@
       frontArtBack.renderOrder = 1;
       lidPivot.add(frontArtBack);
 
-      // Bisagras con leve variación de envejecimiento/amarillento
       const hingeMat = new THREE.MeshPhysicalMaterial({
         color: aging.yellowEdge ? 0x2c2922 : 0x22252b,
         roughness: aging.yellowEdge ? 0.42 : 0.35,
@@ -890,10 +893,10 @@
       const item = cases[idx];
       item.lidOpen = true;
       item.targetLid = OPEN_ANGLE;
-      item.targetPos.set(-0.35, 0, 0.25);
+      item.targetPos.copy(getInspectTargetPos());
       item.targetRotY = Math.PI * 2 - 0.16;
       item.targetRotX = 0.1;
-      targetCamZ = INSPECT_CAM_Z;
+      targetCamZ = getInspectCamZ();
 
       viewNow.href = item.album.url || DEFAULT_SITE_URL;
       viewControls.classList.remove('hidden');
@@ -985,7 +988,8 @@
 
     addEventListener('wheel', e => {
       if (selectedIndex !== -1) {
-        targetCamZ = THREE.MathUtils.clamp(targetCamZ + e.deltaY * 0.003, 4.4, 10.5);
+        const maxZ = isMobileViewport() ? 18 : 10.5;
+        targetCamZ = THREE.MathUtils.clamp(targetCamZ + e.deltaY * 0.003, 4.4, maxZ);
       } else {
         shelfScrollX = THREE.MathUtils.clamp(shelfScrollX + e.deltaY * 0.004, -shelfOffset - 0.8, shelfOffset + 0.8);
       }
@@ -1016,9 +1020,9 @@
       if (selectedIndex === -1) return;
       const item = cases[selectedIndex];
       item.lidOpen = false; item.targetLid = 0;
-      item.targetPos.set(-0.35, 0, 0.25);
+      item.targetPos.copy(getInspectTargetPos());
       item.targetRotX = 0.08; item.targetRotY = Math.PI * 2 - 0.25;
-      targetCamZ = INSPECT_CAM_Z;
+      targetCamZ = getInspectCamZ();
     };
 
     function animate() {
@@ -1067,6 +1071,10 @@
       camera.aspect = innerWidth / innerHeight;
       camera.updateProjectionMatrix();
       renderer.setSize(innerWidth, innerHeight);
+      if (selectedIndex !== -1) {
+        targetCamZ = getInspectCamZ();
+        cases[selectedIndex].targetPos.copy(getInspectTargetPos());
+      }
     });
   </script>
 
