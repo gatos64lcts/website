@@ -1,0 +1,939 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate" />
+  <meta http-equiv="Pragma" content="no-cache" />
+  <meta http-equiv="Expires" content="0" />
+  <title>MOPHRA | Albums</title>
+  <link rel="icon" type="image/png" href="/icon.png" />
+  <link rel="preload" href="../../resources/cortina-000000.webp" as="image" />
+  <style>
+    @font-face {
+      font-family: 'RelicusMono';
+      src: url('../../resources/relicusmono.ttf') format('truetype');
+      font-weight: normal;
+      font-style: normal;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      background: #F5260A;
+      color: #f2f2f2;
+      font-family: 'RelicusMono', ui-monospace, SFMono-Regular, Menlo, monospace;
+      height: 100vh;
+      overflow: hidden;
+      user-select: none;
+    }
+
+    /* Título typewriter "Albums" centrado */
+    .mophra-tw-wrap {
+      position: fixed;
+      top: 16px;
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 12;
+      pointer-events: none;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      text-shadow: 0 2px 10px rgba(0, 0, 0, 0.45);
+    }
+    .mophra-typewriter-albums {
+      font-family: 'RelicusMono', monospace;
+      font-size: 30px;
+      line-height: 1.1;
+      color: #ffffff;
+      font-weight: 600;
+      white-space: nowrap;
+      overflow: hidden;
+      display: inline-flex;
+      align-items: center;
+      max-width: 0;
+      animation: mophraTypewriterAlbums 0.45s steps(6, end) 0.3s forwards;
+    }
+    .mophra-typewriter-albums::after {
+      content: '▋';
+      display: inline-block;
+      color: #ffffff;
+      font-size: 22px;
+      margin-left: 4px;
+      animation: mophraBlink 0.5s step-end infinite 0.3s;
+    }
+    @keyframes mophraTypewriterAlbums {
+      from { max-width: 0; }
+      to { max-width: 240px; }
+    }
+    @keyframes mophraBlink {
+      0%, 100% { opacity: 1; }
+      50% { opacity: 0; }
+    }
+
+    #viewControls {
+      position: fixed; top: 56px; right: 20px;
+      display: flex; flex-direction: column; align-items: flex-end; gap: 6px;
+      z-index: 10;
+    }
+    #viewControls.hidden { display: none; }
+    #ui {
+      position: fixed; left: 20px; bottom: 20px;
+      display: flex; flex-direction: column; align-items: flex-start; gap: 8px;
+      z-index: 10;
+    }
+    #ui.hidden { display: none; }
+
+    /* Nombre del álbum (+10px) con typewriter real letra por letra */
+    #albumTitleWrap {
+      display: inline-flex;
+      align-items: center;
+      min-height: 36px;
+      text-shadow: 0 2px 12px rgba(0, 0, 0, 0.75);
+    }
+    #albumTitle {
+      font-family: 'RelicusMono', monospace;
+      font-size: 28px;
+      font-weight: 700;
+      line-height: 1.15;
+      letter-spacing: 0.14em;
+      color: #ffffff;
+      text-transform: uppercase;
+      white-space: pre;
+    }
+    #albumTitleCursor {
+      display: inline-block;
+      color: #ffffff;
+      font-size: 24px;
+      margin-left: 4px;
+      animation: mophraBlink 0.55s step-end infinite;
+    }
+
+    button, .btn-link {
+      background: rgba(14, 15, 18, 0.92);
+      color: #f2f2f2;
+      border: 1px solid rgba(255, 255, 255, 0.25);
+      padding: 8px 13px;
+      font-family: inherit;
+      font-size: 12px;
+      text-decoration: none;
+      cursor: pointer;
+      transition: transform 0.15s ease, box-shadow 0.15s ease, border-color 0.15s ease, color 0.15s ease;
+    }
+    button:hover, .btn-link:hover { border-color: #fae100; color: #fae100; }
+
+    /* Botón resaltado View now */
+    .btn-highlight {
+      margin-top: 4px;
+      background: #fae100;
+      color: #050506;
+      border-color: #fae100;
+      font-weight: 700;
+      letter-spacing: 0.04em;
+      box-shadow: 0 0 18px rgba(0, 0, 0, 0.35);
+    }
+    .btn-highlight:hover {
+      background: #fff04d;
+      color: #050506;
+      border-color: #fff04d;
+      transform: translateY(-1px);
+      box-shadow: 0 0 24px rgba(250, 225, 0, 0.55);
+    }
+
+    #hint {
+      position: fixed; bottom: 24px; right: 20px;
+      font-size: 11px; color: rgba(255, 255, 255, 0.78); z-index: 10; pointer-events: none;
+      text-shadow: 0 1px 6px rgba(0, 0, 0, 0.45);
+    }
+
+    /* Cortina metálica de transición */
+    .cortina-contenedor {
+      position: fixed;
+      top: -15vh;
+      left: 0;
+      width: 100vw;
+      height: 115vh;
+      background-color: #1a1a1a;
+      z-index: 9999999;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      overflow: hidden;
+      pointer-events: none;
+      transform: translateY(0%);
+    }
+    .cortina-contenedor.cerrar {
+      pointer-events: auto;
+      transform: translateY(0%);
+      transition: transform 0.5s cubic-bezier(0.18, 0.89, 0.32, 1.05);
+    }
+    .cortina-contenedor.abrir {
+      transform: translateY(-100%);
+      transition: transform 0.7s cubic-bezier(0.6, -0.28, 0.735, 0.045);
+    }
+    .cortina-imagen {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+
+    @media (max-width: 600px) {
+      .mophra-tw-wrap { top: 14px; }
+      .mophra-typewriter-albums { font-size: 22px; }
+      .mophra-typewriter-albums::after { font-size: 17px; }
+      #viewControls { top: 52px; right: 12px; }
+      #ui { left: 12px; bottom: 12px; gap: 6px; }
+      #albumTitleWrap { min-height: 32px; }
+      #albumTitle { font-size: 25px; }
+      #albumTitleCursor { font-size: 20px; }
+      button, .btn-link { padding: 7px 10px; font-size: 11px; }
+      #hint { display: none; }
+    }
+  </style>
+</head>
+<body>
+  <div class="mophra-tw-wrap">
+    <span class="mophra-typewriter-albums">Albums</span>
+  </div>
+
+  <div id="viewControls" class="hidden">
+    <button id="toggleLid">Abrir / Cerrar tapa</button>
+    <button data-view="front">Frente</button>
+    <button data-view="back">Atrás</button>
+    <button id="resetCam">Reset</button>
+    <a id="viewNow" class="btn-link btn-highlight" href="https://tu-sitio-web.com" target="_blank" rel="noopener noreferrer">View now ↗</a>
+  </div>
+
+  <div id="ui" class="hidden">
+    <div id="albumTitleWrap">
+      <span id="albumTitle"></span><span id="albumTitleCursor">▋</span>
+    </div>
+    <button id="backShelf">← Volver al estante</button>
+  </div>
+
+  <div id="hint">Scroll o arrastra horizontalmente</div>
+
+  <div id="cortina-transicion" class="cortina-contenedor">
+    <img src="../../resources/cortina-000000.webp" alt="Cargando..." class="cortina-imagen" />
+  </div>
+
+  <script type="importmap">
+    {
+      "imports": {
+        "three": "https://cdn.jsdelivr.net/npm/three@0.169.0/build/three.module.js",
+        "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.169.0/examples/jsm/"
+      }
+    }
+  </script>
+  <script type="module">
+    import * as THREE from 'three';
+    import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
+
+    const DEFAULT_SITE_URL = 'https://tu-sitio-web.com';
+
+    const ALBUMS = [
+      {
+        title: 'LACRABLACK',
+        url: 'https://tu-sitio-web.com/lacrablack',
+        spineColor: '#F5260A',
+        spineText: '#ffffff',
+        caseTint: '#dbeafe',
+        caseTintStrength: 0.45,
+        coverUrl: 'https://picsum.photos/id/1025/1024/1024',
+        backUrl:  'https://picsum.photos/id/1084/1024/1024',
+        discUrl:  'https://picsum.photos/id/1069/1024/1024',
+        spineUrl: null
+      },
+      {
+        title: 'ATROX',
+        url: 'https://tu-sitio-web.com/atrox',
+        spineColor: '#fae100',
+        spineText: '#0a0a0c',
+        caseTint: '#e2e8f0',
+        caseTintStrength: 0.35,
+        coverUrl: 'https://picsum.photos/id/1015/1024/1024',
+        backUrl:  'https://picsum.photos/id/1016/1024/1024',
+        discUrl:  'https://picsum.photos/id/1018/1024/1024',
+        spineUrl: null
+      },
+      {
+        title: 'KRAITX',
+        url: 'https://tu-sitio-web.com/kraitx',
+        spineColor: '#0ea5e9',
+        spineText: '#ffffff',
+        caseTint: '#cffafe',
+        caseTintStrength: 0.4,
+        coverUrl: 'https://picsum.photos/id/1039/1024/1024',
+        backUrl:  'https://picsum.photos/id/1040/1024/1024',
+        discUrl:  'https://picsum.photos/id/1041/1024/1024',
+        spineUrl: null
+      },
+      {
+        title: 'MOZVY',
+        url: 'https://tu-sitio-web.com/mozvy',
+        spineColor: '#e5e7eb',
+        spineText: '#111111',
+        caseTint: '#f1f5f9',
+        caseTintStrength: 0.5,
+        coverUrl: 'https://picsum.photos/id/1050/1024/1024',
+        backUrl:  'https://picsum.photos/id/1051/1024/1024',
+        discUrl:  'https://picsum.photos/id/1052/1024/1024',
+        spineUrl: null
+      }
+    ];
+
+    const INSPECT_CAM_Z = 7.4;
+    const SHELF_CAM_Z = 6.2;
+
+    const albumTitle = document.getElementById('albumTitle');
+    const viewControls = document.getElementById('viewControls');
+    const viewNow = document.getElementById('viewNow');
+    const uiBar = document.getElementById('ui');
+    const hint = document.getElementById('hint');
+
+    let typewriterTimer = null;
+    function setAlbumTitleTypewriter(text) {
+      if (typewriterTimer) {
+        clearInterval(typewriterTimer);
+        typewriterTimer = null;
+      }
+      const clean = (text || '').trim();
+      albumTitle.textContent = '';
+      if (!clean) return;
+
+      let i = 0;
+      typewriterTimer = setInterval(() => {
+        i += 1;
+        albumTitle.textContent = clean.slice(0, i);
+        if (i >= clean.length) {
+          clearInterval(typewriterTimer);
+          typewriterTimer = null;
+        }
+      }, 55);
+    }
+
+    const scene = new THREE.Scene();
+    scene.background = new THREE.Color(0xF5260A);
+
+    const camera = new THREE.PerspectiveCamera(36, innerWidth / innerHeight, 0.1, 100);
+    camera.position.set(0, 0.18, SHELF_CAM_Z);
+
+    const renderer = new THREE.WebGLRenderer({ antialias: true });
+    renderer.setSize(innerWidth, innerHeight);
+    renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
+    renderer.toneMapping = THREE.ACESFilmicToneMapping;
+    renderer.toneMappingExposure = 1.15;
+    document.body.appendChild(renderer.domElement);
+
+    const pmrem = new THREE.PMREMGenerator(renderer);
+    scene.environment = pmrem.fromScene(new RoomEnvironment(), 0.04).texture;
+
+    scene.add(new THREE.AmbientLight(0xffffff, 0.28));
+    const key = new THREE.DirectionalLight(0xffffff, 2.2);
+    key.position.set(3.5, 4.5, 5);
+    scene.add(key);
+
+    const loader = new THREE.TextureLoader();
+    function loadTex(url) {
+      const t = loader.load(url);
+      t.colorSpace = THREE.SRGBColorSpace;
+      return t;
+    }
+
+    function makeRoundedShape(width, height, radius) {
+      const w = width - radius * 2;
+      const h = height - radius * 2;
+      const x = -w / 2;
+      const y = -h / 2;
+      const shape = new THREE.Shape();
+      shape.moveTo(x, y + radius);
+      shape.lineTo(x, y + h - radius);
+      shape.quadraticCurveTo(x, y + h, x + radius, y + h);
+      shape.lineTo(x + w - radius, y + h);
+      shape.quadraticCurveTo(x + w, y + h, x + w, y + h - radius);
+      shape.lineTo(x + w, y + radius);
+      shape.quadraticCurveTo(x + w, y, x + w - radius, y);
+      shape.lineTo(x + radius, y);
+      shape.quadraticCurveTo(x, y, x, y + radius);
+      return shape;
+    }
+
+    function makeBeveledCaseGeometry(width, height, depth, radius, bevelSize, bevelThickness, segments = 6) {
+      const shape = makeRoundedShape(width, height, radius);
+      const geo = new THREE.ExtrudeGeometry(shape, {
+        depth: Math.max(0.01, depth - bevelThickness * 2),
+        bevelEnabled: true,
+        bevelSegments: segments,
+        steps: 1,
+        bevelSize,
+        bevelThickness,
+        curveSegments: segments
+      });
+      geo.center();
+      return geo;
+    }
+
+    function applySpineMaterialToTray(rawGeo) {
+      const geo = rawGeo.index ? rawGeo.toNonIndexed() : rawGeo.clone();
+      geo.computeVertexNormals();
+      geo.computeBoundingBox();
+
+      const { min, max } = geo.boundingBox;
+      const pos = geo.attributes.position;
+      const norm = geo.attributes.normal;
+      const uv = geo.attributes.uv;
+
+      const zSpan = Math.max(0.0001, max.z - min.z);
+      const ySpan = Math.max(0.0001, max.y - min.y);
+
+      geo.clearGroups();
+      const triCount = pos.count / 3;
+      const spineTris = [];
+      const bodyTris = [];
+
+      for (let t = 0; t < triCount; t++) {
+        const i0 = t * 3, i1 = i0 + 1, i2 = i0 + 2;
+        const avgNx = (norm.getX(i0) + norm.getX(i1) + norm.getX(i2)) / 3;
+        const avgX  = (pos.getX(i0)  + pos.getX(i1)  + pos.getX(i2)) / 3;
+
+        if (avgNx < -0.92 && avgX < min.x + 0.02) {
+          spineTris.push(t);
+          for (let k = 0; k < 3; k++) {
+            const idx = i0 + k;
+            uv.setXY(idx, (pos.getZ(idx) - min.z) / zSpan, (pos.getY(idx) - min.y) / ySpan);
+          }
+        } else {
+          bodyTris.push(t);
+        }
+      }
+
+      const ordered = [...bodyTris, ...spineTris];
+      const newPos = new Float32Array(pos.count * 3);
+      const newNorm = new Float32Array(norm.count * 3);
+      const newUv = new Float32Array(uv.count * 2);
+
+      for (let outT = 0; outT < ordered.length; outT++) {
+        const srcT = ordered[outT];
+        for (let k = 0; k < 3; k++) {
+          const s = srcT * 3 + k;
+          const d = outT * 3 + k;
+          newPos[d * 3]     = pos.getX(s);
+          newPos[d * 3 + 1] = pos.getY(s);
+          newPos[d * 3 + 2] = pos.getZ(s);
+          newNorm[d * 3]     = norm.getX(s);
+          newNorm[d * 3 + 1] = norm.getY(s);
+          newNorm[d * 3 + 2] = norm.getZ(s);
+          newUv[d * 2]     = uv.getX(s);
+          newUv[d * 2 + 1] = uv.getY(s);
+        }
+      }
+
+      geo.setAttribute('position', new THREE.BufferAttribute(newPos, 3));
+      geo.setAttribute('normal', new THREE.BufferAttribute(newNorm, 3));
+      geo.setAttribute('uv', new THREE.BufferAttribute(newUv, 2));
+      geo.addGroup(0, bodyTris.length * 3, 0);
+      geo.addGroup(bodyTris.length * 3, spineTris.length * 3, 1);
+      return geo;
+    }
+
+    function makeRoundedArtworkGeometry(width, height, radius, segments = 8) {
+      const shape = makeRoundedShape(width, height, radius);
+      const geo = new THREE.ShapeGeometry(shape, segments);
+      geo.computeBoundingBox();
+      const { min, max } = geo.boundingBox;
+      const pos = geo.attributes.position;
+      const uv = geo.attributes.uv;
+      for (let i = 0; i < pos.count; i++) {
+        uv.setXY(i, (pos.getX(i) - min.x) / (max.x - min.x), (pos.getY(i) - min.y) / (max.y - min.y));
+      }
+      uv.needsUpdate = true;
+      return geo;
+    }
+
+    function makeSpineTexture(text, bg, fg) {
+      const c = document.createElement('canvas');
+      c.width = 128; c.height = 1024;
+      const g = c.getContext('2d');
+      g.fillStyle = bg;
+      g.fillRect(0, 0, c.width, c.height);
+      g.save();
+      g.translate(c.width / 2, c.height / 2);
+      g.rotate(-Math.PI / 2);
+      g.fillStyle = fg;
+      g.font = '700 44px ui-monospace, monospace';
+      g.textAlign = 'center';
+      g.textBaseline = 'middle';
+      g.fillText(text, 0, 0);
+      g.restore();
+      const tex = new THREE.CanvasTexture(c);
+      tex.colorSpace = THREE.SRGBColorSpace;
+      return tex;
+    }
+
+    function makeDiscRoughness() {
+      const c = document.createElement('canvas');
+      c.width = c.height = 512;
+      const g = c.getContext('2d');
+      g.fillStyle = '#383838';
+      g.fillRect(0, 0, 512, 512);
+      for (let r = 60; r < 252; r += 3) {
+        g.strokeStyle = r % 6 === 0 ? '#7a7a7a' : '#1b1b1b';
+        g.lineWidth = 1;
+        g.beginPath();
+        g.arc(256, 256, r, 0, Math.PI * 2);
+        g.stroke();
+      }
+      return new THREE.CanvasTexture(c);
+    }
+
+    function makeIridescentDataTexture() {
+      const c = document.createElement('canvas');
+      c.width = c.height = 512;
+      const g = c.getContext('2d');
+      const grad = g.createConicGradient(0.4, 256, 256);
+      grad.addColorStop(0.00, '#9be7ff');
+      grad.addColorStop(0.14, '#e6b8ff');
+      grad.addColorStop(0.28, '#fff099');
+      grad.addColorStop(0.45, '#8affd4');
+      grad.addColorStop(0.62, '#ff9ec7');
+      grad.addColorStop(0.80, '#b5c7ff');
+      grad.addColorStop(1.00, '#9be7ff');
+      g.fillStyle = grad;
+      g.fillRect(0, 0, 512, 512);
+      for (let r = 62; r < 252; r += 2.5) {
+        g.strokeStyle = r % 5 === 0 ? 'rgba(255,255,255,0.22)' : 'rgba(10,14,24,0.28)';
+        g.lineWidth = 1;
+        g.beginPath();
+        g.arc(256, 256, r, 0, Math.PI * 2);
+        g.stroke();
+      }
+      const tex = new THREE.CanvasTexture(c);
+      tex.colorSpace = THREE.SRGBColorSpace;
+      return tex;
+    }
+
+    const W = 2.85, H = 2.52;
+    const TRAY_D = 0.16, TRAY_BEVEL = 0.018;
+    const LID_D = 0.08, LID_BEVEL = 0.014;
+    const trayLeftX = -(W / 2 + TRAY_BEVEL);
+
+    const shared = {
+      trayGeo: applySpineMaterialToTray(makeBeveledCaseGeometry(W, H, TRAY_D, 0.065, TRAY_BEVEL, 0.02, 6)),
+      lidGeo: makeBeveledCaseGeometry(W, H, LID_D, 0.06, LID_BEVEL, 0.014, 6),
+      backGeo: makeRoundedArtworkGeometry(W - 0.16, H - 0.16, 0.045),
+      frontGeo: makeRoundedArtworkGeometry(W - 0.24, H - 0.24, 0.04),
+      wellGeo: (() => {
+        const s = makeRoundedShape(W - 0.18, H - 0.18, 0.04);
+        const h = new THREE.Path();
+        h.absarc(0, 0, 1.12, 0, Math.PI * 2, true);
+        s.holes.push(h);
+        return new THREE.ExtrudeGeometry(s, { depth: 0.024, bevelEnabled: false });
+      })(),
+      floorGeo: new THREE.CircleGeometry(1.12, 64),
+      hubGeo: new THREE.CylinderGeometry(0.145, 0.155, 0.045, 24),
+      toothGeo: new THREE.BoxGeometry(0.036, 0.075, 0.04),
+      discGeo: (() => {
+        const g = new THREE.RingGeometry(0.175, 1.07, 72, 1);
+        const p = g.attributes.position, u = g.attributes.uv;
+        for (let i = 0; i < p.count; i++) u.setXY(i, p.getX(i) / 2.14 + 0.5, p.getY(i) / 2.14 + 0.5);
+        u.needsUpdate = true;
+        return g;
+      })(),
+      discEdgeGeo: new THREE.CylinderGeometry(1.07, 1.07, 0.012, 72, 1, true),
+      hingePinGeo: new THREE.CylinderGeometry(0.015, 0.015, 0.085, 16),
+      hingeTabGeo: new THREE.BoxGeometry(0.065, 0.055, 0.032),
+      discRough: makeDiscRoughness(),
+      dataLayerTex: makeIridescentDataTexture()
+    };
+
+    const trayBodyMat = new THREE.MeshPhysicalMaterial({
+      color: 0x121418, roughness: 0.42, metalness: 0.12, clearcoat: 0.45, clearcoatRoughness: 0.25
+    });
+    const hingeMat = new THREE.MeshPhysicalMaterial({
+      color: 0x22252b, roughness: 0.35, metalness: 0.15, clearcoat: 0.5
+    });
+
+    function createCase(album, index) {
+      const group = new THREE.Group();
+      group.userData.index = index;
+
+      const coverTex = loadTex(album.coverUrl);
+      const backTex  = loadTex(album.backUrl || album.coverUrl);
+      const discTex  = loadTex(album.discUrl);
+      const spineTex = album.spineUrl
+        ? loadTex(album.spineUrl)
+        : makeSpineTexture(album.title, album.spineColor, album.spineText);
+
+      const tray = new THREE.Mesh(shared.trayGeo, [
+        trayBodyMat,
+        new THREE.MeshPhysicalMaterial({ map: spineTex, roughness: 0.35, metalness: 0.06, clearcoat: 0.6, clearcoatRoughness: 0.18 })
+      ]);
+      tray.position.z = -TRAY_D / 2;
+      group.add(tray);
+
+      const backPlane = new THREE.Mesh(
+        shared.backGeo,
+        new THREE.MeshStandardMaterial({ map: backTex, roughness: 0.5, polygonOffset: true, polygonOffsetFactor: -1 })
+      );
+      backPlane.rotation.y = Math.PI;
+      backPlane.position.z = -TRAY_D - 0.001;
+      group.add(backPlane);
+
+      const trayInner = new THREE.Group();
+      trayInner.position.set(0, 0, 0.002);
+      group.add(trayInner);
+
+      trayInner.add(new THREE.Mesh(shared.wellGeo, new THREE.MeshStandardMaterial({ color: 0x1a1c20, roughness: 0.55, metalness: 0.1 })));
+      const wellFloor = new THREE.Mesh(shared.floorGeo, new THREE.MeshStandardMaterial({ color: 0x0c0d10, roughness: 0.85, metalness: 0.05 }));
+      wellFloor.position.z = 0.002;
+      trayInner.add(wellFloor);
+
+      const hubMat = new THREE.MeshStandardMaterial({ color: 0x262930, roughness: 0.4, metalness: 0.15 });
+      const hubPost = new THREE.Mesh(shared.hubGeo, hubMat);
+      hubPost.rotation.x = Math.PI / 2;
+      hubPost.position.z = 0.022;
+      trayInner.add(hubPost);
+
+      const toothMat = new THREE.MeshStandardMaterial({ color: 0x353942, roughness: 0.35, metalness: 0.2 });
+      for (let i = 0; i < 6; i++) {
+        const a = (i / 6) * Math.PI * 2;
+        const tooth = new THREE.Mesh(shared.toothGeo, toothMat);
+        tooth.position.set(Math.cos(a) * 0.155, Math.sin(a) * 0.155, 0.032);
+        tooth.rotation.z = a - Math.PI / 2;
+        trayInner.add(tooth);
+      }
+
+      const discGroup = new THREE.Group();
+      discGroup.position.set(0, 0, 0.022);
+      group.add(discGroup);
+
+      const discFace = new THREE.Mesh(shared.discGeo, new THREE.MeshStandardMaterial({
+        map: discTex, roughnessMap: shared.discRough, metalness: 0.45, roughness: 0.32, side: THREE.FrontSide
+      }));
+      discFace.position.z = 0.006;
+      discGroup.add(discFace);
+
+      const discBack = new THREE.Mesh(shared.discGeo, new THREE.MeshPhysicalMaterial({
+        map: shared.dataLayerTex, roughnessMap: shared.discRough, metalness: 0.92, roughness: 0.16,
+        clearcoat: 1.0, clearcoatRoughness: 0.08, iridescence: 1.0, iridescenceIOR: 1.45, side: THREE.FrontSide
+      }));
+      discBack.rotation.y = Math.PI;
+      discBack.position.z = -0.006;
+      discGroup.add(discBack);
+
+      const discEdge = new THREE.Mesh(shared.discEdgeGeo, new THREE.MeshStandardMaterial({
+        color: 0xcfd6e0, metalness: 0.85, roughness: 0.25, side: THREE.DoubleSide
+      }));
+      discEdge.rotation.x = Math.PI / 2;
+      discGroup.add(discEdge);
+
+      const lidPivot = new THREE.Group();
+      lidPivot.position.set(trayLeftX, 0, 0);
+      group.add(lidPivot);
+
+      const tintColor = new THREE.Color(album.caseTint || '#ffffff');
+      const tintedCrystalColor = new THREE.Color('#ffffff').lerp(tintColor, THREE.MathUtils.clamp(album.caseTintStrength ?? 0.45, 0, 1));
+      const lidCenterX = (W / 2) + LID_BEVEL;
+
+      const frontArt = new THREE.Mesh(shared.frontGeo, new THREE.MeshStandardMaterial({
+        map: coverTex, roughness: 0.42, transparent: false, depthWrite: true
+      }));
+      frontArt.position.set(lidCenterX, 0, LID_D + 0.002);
+      frontArt.renderOrder = 1;
+      lidPivot.add(frontArt);
+
+      const lidFrame = new THREE.Mesh(shared.lidGeo, new THREE.MeshPhysicalMaterial({
+        color: tintedCrystalColor, transparent: true, opacity: 0.22, roughness: 0.18,
+        metalness: 0.02, clearcoat: 1.0, clearcoatRoughness: 0.08, ior: 1.49,
+        reflectivity: 0.9, envMapIntensity: 1.45, depthWrite: false
+      }));
+      lidFrame.position.set(lidCenterX, 0, LID_D / 2);
+      lidFrame.renderOrder = 2;
+      lidPivot.add(lidFrame);
+
+      const frontArtBack = new THREE.Mesh(shared.frontGeo, new THREE.MeshStandardMaterial({
+        map: coverTex,
+        color: tintedCrystalColor.clone().lerp(new THREE.Color(0xffffff), 0.2),
+        roughness: 0.72, transparent: false, depthWrite: true
+      }));
+      frontArtBack.scale.x = -1;
+      frontArtBack.rotation.y = Math.PI;
+      frontArtBack.position.set(lidCenterX, 0, -0.002);
+      frontArtBack.renderOrder = 1;
+      lidPivot.add(frontArtBack);
+
+      [H / 2 - 0.19, -(H / 2 - 0.19)].forEach(hy => {
+        const trayTab = new THREE.Mesh(shared.hingeTabGeo, hingeMat);
+        trayTab.position.set(trayLeftX + 0.022, hy, -0.016);
+        group.add(trayTab);
+
+        const pin = new THREE.Mesh(shared.hingePinGeo, hingeMat);
+        pin.position.set(trayLeftX + 0.008, hy, 0);
+        group.add(pin);
+
+        const lidTab = new THREE.Mesh(shared.hingeTabGeo, hingeMat);
+        lidTab.position.set(0.026, hy, 0.016);
+        lidPivot.add(lidTab);
+      });
+
+      group.traverse(obj => { obj.userData.caseIndex = index; });
+
+      return {
+        album,
+        group,
+        lidPivot,
+        discGroup,
+        pos: new THREE.Vector3(),
+        targetPos: new THREE.Vector3(),
+        rotX: 0, rotY: Math.PI / 2,
+        targetRotX: 0, targetRotY: Math.PI / 2,
+        targetLid: 0,
+        lidOpen: false
+      };
+    }
+
+    const SPACING = 0.56;
+    const shelfOffset = ((ALBUMS.length - 1) * SPACING) / 2;
+    const cases = ALBUMS.map((album, i) => {
+      const item = createCase(album, i);
+      item.group.position.set(i * SPACING - shelfOffset, 0, 0);
+      item.group.rotation.y = Math.PI / 2;
+      item.targetPos.copy(item.group.position);
+      scene.add(item.group);
+      return item;
+    });
+
+    let selectedIndex = -1;
+    let shelfScrollX = 0;
+    let targetCamZ = SHELF_CAM_Z;
+    let hoveredIndex = -1;
+    const OPEN_ANGLE = -1.25;
+
+    const raycaster = new THREE.Raycaster();
+    const pointer = new THREE.Vector2();
+    let downPos = { x: 0, y: 0 };
+    let dragging = false, px = 0, py = 0;
+
+    function selectAlbum(idx) {
+      selectedIndex = idx;
+      const item = cases[idx];
+      item.lidOpen = true;
+      item.targetLid = OPEN_ANGLE;
+      item.targetPos.set(-0.35, 0, 0.25);
+      item.targetRotY = Math.PI * 2 - 0.16;
+      item.targetRotX = 0.1;
+      targetCamZ = INSPECT_CAM_Z;
+
+      viewNow.href = item.album.url || DEFAULT_SITE_URL;
+      viewControls.classList.remove('hidden');
+      uiBar.classList.remove('hidden');
+      setAlbumTitleTypewriter(item.album.title);
+      hint.style.display = 'none';
+    }
+
+    function returnToShelf() {
+      if (selectedIndex === -1) return;
+      const item = cases[selectedIndex];
+      item.lidOpen = false;
+      item.targetLid = 0;
+      selectedIndex = -1;
+      targetCamZ = SHELF_CAM_Z;
+
+      setAlbumTitleTypewriter('');
+      viewControls.classList.add('hidden');
+      uiBar.classList.add('hidden');
+      hint.style.display = '';
+    }
+
+    addEventListener('pointerdown', e => {
+      if (e.target.closest('button, a')) return;
+      dragging = true;
+      px = e.clientX; py = e.clientY;
+      downPos = { x: e.clientX, y: e.clientY };
+    });
+
+    addEventListener('pointermove', e => {
+      pointer.x = (e.clientX / innerWidth) * 2 - 1;
+      pointer.y = -(e.clientY / innerHeight) * 2 + 1;
+
+      if (!dragging) {
+        if (selectedIndex === -1) {
+          raycaster.setFromCamera(pointer, camera);
+          const hits = raycaster.intersectObjects(scene.children, true);
+          hoveredIndex = hits.length > 0 && hits[0].object.userData.caseIndex !== undefined
+            ? hits[0].object.userData.caseIndex
+            : -1;
+          document.body.style.cursor = hoveredIndex !== -1 ? 'pointer' : 'default';
+        } else {
+          document.body.style.cursor = 'grab';
+        }
+        return;
+      }
+
+      const dx = e.clientX - px;
+      const dy = e.clientY - py;
+      px = e.clientX; py = e.clientY;
+
+      if (selectedIndex !== -1) {
+        const item = cases[selectedIndex];
+        item.targetRotY += dx * 0.008;
+        item.targetRotX = THREE.MathUtils.clamp(item.targetRotX + dy * 0.006, -0.9, 0.9);
+      } else {
+        shelfScrollX = THREE.MathUtils.clamp(shelfScrollX - dx * 0.008, -shelfOffset - 0.8, shelfOffset + 0.8);
+      }
+    });
+
+    addEventListener('pointerup', e => {
+      if (!dragging) return;
+      dragging = false;
+      if (Math.hypot(e.clientX - downPos.x, e.clientY - downPos.y) < 6) {
+        pointer.x = (e.clientX / innerWidth) * 2 - 1;
+        pointer.y = -(e.clientY / innerHeight) * 2 + 1;
+        raycaster.setFromCamera(pointer, camera);
+        const hits = raycaster.intersectObjects(scene.children, true);
+
+        if (hits.length > 0 && hits[0].object.userData.caseIndex !== undefined) {
+          const hitIdx = hits[0].object.userData.caseIndex;
+          if (selectedIndex === -1) {
+            selectAlbum(hitIdx);
+          } else if (hitIdx === selectedIndex) {
+            const item = cases[selectedIndex];
+            item.lidOpen = !item.lidOpen;
+            item.targetLid = item.lidOpen ? OPEN_ANGLE : 0;
+            if (item.lidOpen) { item.targetRotX = 0.1; item.targetRotY = Math.PI * 2 - 0.16; }
+          } else {
+            selectAlbum(hitIdx);
+          }
+        }
+      }
+    });
+
+    addEventListener('wheel', e => {
+      if (selectedIndex !== -1) {
+        targetCamZ = THREE.MathUtils.clamp(targetCamZ + e.deltaY * 0.003, 4.4, 10.5);
+      } else {
+        shelfScrollX = THREE.MathUtils.clamp(shelfScrollX + e.deltaY * 0.004, -shelfOffset - 0.8, shelfOffset + 0.8);
+      }
+    }, { passive: true });
+
+    addEventListener('keydown', e => {
+      if (e.key === 'Escape') returnToShelf();
+    });
+
+    document.getElementById('backShelf').onclick = returnToShelf;
+    document.getElementById('toggleLid').onclick = () => {
+      if (selectedIndex === -1) return;
+      const item = cases[selectedIndex];
+      item.lidOpen = !item.lidOpen;
+      item.targetLid = item.lidOpen ? OPEN_ANGLE : 0;
+    };
+    document.querySelectorAll('[data-view]').forEach(btn => {
+      btn.onclick = () => {
+        if (selectedIndex === -1) return;
+        const item = cases[selectedIndex];
+        item.lidOpen = false;
+        item.targetLid = 0;
+        if (btn.dataset.view === 'front') { item.targetRotX = 0; item.targetRotY = Math.PI * 2; }
+        if (btn.dataset.view === 'back')  { item.targetRotX = 0; item.targetRotY = Math.PI * 2 + Math.PI; }
+      };
+    });
+    document.getElementById('resetCam').onclick = () => {
+      if (selectedIndex === -1) return;
+      const item = cases[selectedIndex];
+      item.lidOpen = false; item.targetLid = 0;
+      item.targetPos.set(-0.35, 0, 0.25);
+      item.targetRotX = 0.08; item.targetRotY = Math.PI * 2 - 0.25;
+      targetCamZ = INSPECT_CAM_Z;
+    };
+
+    function animate() {
+      requestAnimationFrame(animate);
+
+      camera.position.z += (targetCamZ - camera.position.z) * 0.09;
+
+      cases.forEach((item, i) => {
+        const baseX = i * SPACING - shelfOffset - shelfScrollX;
+
+        if (selectedIndex === -1) {
+          const liftZ = hoveredIndex === i ? 0.42 : 0;
+          const liftY = hoveredIndex === i ? 0.08 : 0;
+          item.targetPos.set(baseX, liftY, liftZ);
+          item.targetRotX = 0;
+          item.targetRotY = Math.PI / 2;
+        } else if (i !== selectedIndex) {
+          const side = i < selectedIndex ? -1 : 1;
+          item.targetPos.set(baseX + side * 2.8, 0, -3.5);
+          item.targetRotX = 0;
+          item.targetRotY = Math.PI / 2;
+          item.lidOpen = false;
+          item.targetLid = 0;
+        }
+
+        item.group.position.lerp(item.targetPos, 0.085);
+        item.group.rotation.x += (item.targetRotX - item.group.rotation.x) * 0.085;
+        item.group.rotation.y += (item.targetRotY - item.group.rotation.y) * 0.085;
+        item.lidPivot.rotation.y += (item.targetLid - item.lidPivot.rotation.y) * 0.1;
+
+        const openProgress = THREE.MathUtils.clamp(Math.abs(item.lidPivot.rotation.y) / 1.1, 0, 1);
+        const targetDiscX = item.lidOpen ? 0.98 * openProgress : 0;
+        const targetDiscZ = item.lidOpen ? 0.24 * openProgress : 0.022;
+        item.discGroup.position.x += (targetDiscX - item.discGroup.position.x) * 0.09;
+        item.discGroup.position.z += (targetDiscZ - item.discGroup.position.z) * 0.09;
+        if (item.lidOpen && openProgress > 0.35) {
+          item.discGroup.rotation.z -= 0.025;
+        }
+      });
+
+      renderer.render(scene, camera);
+    }
+    animate();
+
+    addEventListener('resize', () => {
+      camera.aspect = innerWidth / innerHeight;
+      camera.updateProjectionMatrix();
+      renderer.setSize(innerWidth, innerHeight);
+    });
+  </script>
+
+  <script>
+    (function() {
+      if (!document.getElementById('mophra-global-selection-style')) {
+        const selectionStyle = document.createElement('style');
+        selectionStyle.id = 'mophra-global-selection-style';
+        selectionStyle.textContent = `
+          *::selection, ::selection {
+            background-color: #fae100 !important;
+            color: #030303 !important;
+          }
+        `;
+        document.head.appendChild(selectionStyle);
+      }
+
+      const cortina = document.getElementById('cortina-transicion');
+      function abrirCortina() {
+        if (!cortina) return;
+        cortina.classList.remove('cerrar');
+        cortina.classList.add('abrir');
+      }
+
+      window.addEventListener('load', () => setTimeout(abrirCortina, 100));
+      window.addEventListener('pageshow', (event) => {
+        if (event.persisted) abrirCortina();
+      });
+
+      document.addEventListener('click', (e) => {
+        const link = e.target.closest('a');
+        if (!link) return;
+        const href = link.getAttribute('href');
+        if (href && (href.startsWith('/') || href.startsWith('.')) && !link.getAttribute('target') && !link.hasAttribute('download')) {
+          e.preventDefault();
+          if (cortina) {
+            cortina.classList.remove('abrir');
+            cortina.classList.add('cerrar');
+          }
+          setTimeout(() => { window.location.href = href; }, 500);
+        }
+      });
+    })();
+  </script>
+</body>
+</html>
