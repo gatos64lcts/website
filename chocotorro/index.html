@@ -6,7 +6,7 @@
   <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate" />
   <meta http-equiv="Pragma" content="no-cache" />
   <meta http-equiv="Expires" content="0" />
-  <title>MOPHRA | okokokAlbums</title>
+  <title>MOPHRA-Albums</title>
   <link rel="icon" type="image/png" href="/icon.png" />
   <link rel="preload" href="../../resources/cortina-000000.webp" as="image" />
   <style>
@@ -89,34 +89,35 @@
     }
     #viewControls.hidden { display: none; }
     #ui {
-      position: fixed; left: 20px; bottom: calc(20px + env(safe-area-inset-bottom));
+      position: fixed; left: 24px; bottom: calc(22px + env(safe-area-inset-bottom));
       display: flex; flex-direction: column; align-items: flex-start; gap: 8px;
       z-index: 10;
+      max-width: calc(100vw - 48px);
     }
     #ui.hidden { display: none; }
 
-    /* Nombre del álbum sin sombra (+10px) */
+    /* Nombre del álbum sin sombra */
     #albumTitleWrap {
       display: inline-flex;
       align-items: center;
-      min-height: 46px;
+      min-height: 40px;
       text-shadow: none;
     }
     #albumTitle {
       font-family: 'RelicusMono', monospace;
-      font-size: 38px;
+      font-size: 32px;
       font-weight: 700;
       line-height: 1.15;
-      letter-spacing: 0.14em;
+      letter-spacing: 0.1em;
       color: #ffffff;
       text-transform: none;
-      white-space: pre;
+      white-space: pre-wrap;
       text-shadow: none;
     }
     #albumTitleCursor {
       display: inline-block;
       color: #ffffff;
-      font-size: 30px;
+      font-size: 26px;
       margin-left: 4px;
       animation: mophraBlink 0.55s step-end infinite;
     }
@@ -195,10 +196,10 @@
       .mophra-typewriter-albums { font-size: 22px; }
       .mophra-typewriter-albums::after { font-size: 17px; }
       #viewControls { top: calc(52px + env(safe-area-inset-top)); right: 12px; }
-      #ui { left: 12px; bottom: calc(14px + env(safe-area-inset-bottom)); gap: 6px; }
-      #albumTitleWrap { min-height: 42px; }
-      #albumTitle { font-size: 35px; }
-      #albumTitleCursor { font-size: 27px; }
+      #ui { left: 16px; bottom: calc(16px + env(safe-area-inset-bottom)); gap: 6px; max-width: calc(100vw - 32px); }
+      #albumTitleWrap { min-height: 32px; }
+      #albumTitle { font-size: 24px; letter-spacing: 0.08em; }
+      #albumTitleCursor { font-size: 20px; }
       button, .btn-link { padding: 7px 10px; font-size: 11px; }
       #hint { display: none; }
     }
@@ -327,14 +328,14 @@
     renderer.setSize(innerWidth, innerHeight);
     renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
     renderer.toneMapping = THREE.ACESFilmicToneMapping;
-    renderer.toneMappingExposure = 1.08;
+    renderer.toneMappingExposure = 0.94; // Ajustado para evitar colores lavados
     document.body.appendChild(renderer.domElement);
 
     const pmrem = new THREE.PMREMGenerator(renderer);
     scene.environment = pmrem.fromScene(new RoomEnvironment(), 0.04).texture;
 
-    scene.add(new THREE.AmbientLight(0xffffff, 0.22));
-    const key = new THREE.DirectionalLight(0xffffff, 2.25);
+    scene.add(new THREE.AmbientLight(0xffffff, 0.18));
+    const key = new THREE.DirectionalLight(0xffffff, 1.55); // Menos sobreexposición frontal
     key.position.set(3.5, 4.5, 5);
     scene.add(key);
 
@@ -543,7 +544,8 @@
       return tex;
     }
 
-    const W = 2.85, H = 2.52;
+    // Proporción 1:1 para portadas cuadradas (1024x1024)
+    const W = 2.65, H = 2.65;
     const TRAY_D = 0.16, TRAY_BEVEL = 0.018;
     const LID_D = 0.08, LID_BEVEL = 0.014;
     const trayLeftX = -(W / 2 + TRAY_BEVEL);
@@ -618,7 +620,14 @@
 
       const backPlane = new THREE.Mesh(
         shared.backGeo,
-        new THREE.MeshStandardMaterial({ map: backTex, roughness: 0.45, envMapIntensity: 0.7, polygonOffset: true, polygonOffsetFactor: -1 })
+        new THREE.MeshStandardMaterial({
+          map: backTex,
+          roughness: 0.55,
+          metalness: 0.0,
+          envMapIntensity: 0.18,
+          polygonOffset: true,
+          polygonOffsetFactor: -1
+        })
       );
       backPlane.rotation.y = Math.PI;
       backPlane.position.z = -TRAY_D - 0.001;
@@ -685,8 +694,12 @@
       const lidCenterX = (W / 2) + LID_BEVEL;
 
       const frontArt = new THREE.Mesh(shared.frontGeo, new THREE.MeshStandardMaterial({
-        map: coverTex, roughness: 0.28, metalness: 0.04, envMapIntensity: 0.65,
-        transparent: false, depthWrite: true
+        map: coverTex,
+        roughness: 0.55,
+        metalness: 0.0,
+        envMapIntensity: 0.15,
+        transparent: false,
+        depthWrite: true
       }));
       frontArt.position.set(lidCenterX, 0, LID_D + 0.002);
       frontArt.renderOrder = 1;
@@ -713,7 +726,11 @@
       const frontArtBack = new THREE.Mesh(shared.frontGeo, new THREE.MeshStandardMaterial({
         map: coverTex,
         color: tintedCrystalColor.clone().lerp(new THREE.Color(0xffffff), 0.25),
-        roughness: 0.65, envMapIntensity: 0.65, transparent: false, depthWrite: true
+        roughness: 0.65,
+        metalness: 0.0,
+        envMapIntensity: 0.18,
+        transparent: false,
+        depthWrite: true
       }));
       frontArtBack.scale.x = -1;
       frontArtBack.rotation.y = Math.PI;
