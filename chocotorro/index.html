@@ -6,7 +6,7 @@
   <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate" />
   <meta http-equiv="Pragma" content="no-cache" />
   <meta http-equiv="Expires" content="0" />
-  <title>MOPHRA | fckAlbums</title>
+  <title>MOPHRA | okokokAlbums</title>
   <link rel="icon" type="image/png" href="/icon.png" />
   <link rel="preload" href="../../resources/cortina-000000.webp" as="image" />
   <style>
@@ -339,49 +339,10 @@
     scene.add(key);
 
     const loader = new THREE.TextureLoader();
-
     function loadTex(url) {
       const t = loader.load(url);
       t.colorSpace = THREE.SRGBColorSpace;
       return t;
-    }
-
-    function applyCover(tex, targetAspect, label) {
-      const img = tex.image;
-      if (!img || !img.naturalWidth || !img.naturalHeight) return;
-
-      const imgAspect = img.naturalWidth / img.naturalHeight;
-      tex.wrapS = THREE.ClampToEdgeWrapping;
-      tex.wrapT = THREE.ClampToEdgeWrapping;
-      tex.matrixAutoUpdate = false;
-
-      if (imgAspect > targetAspect) {
-        const scaleX = targetAspect / imgAspect;
-        tex.repeat.set(scaleX, 1);
-        tex.offset.set((1 - scaleX) / 2, 0);
-      } else {
-        const scaleY = imgAspect / targetAspect;
-        tex.repeat.set(1, scaleY);
-        tex.offset.set(0, (1 - scaleY) / 2);
-      }
-
-      tex.updateMatrix();
-      tex.needsUpdate = true;
-      console.log(`[UV ${label}] img=${img.naturalWidth}x${img.naturalHeight} (${imgAspect.toFixed(3)}) -> target=${targetAspect.toFixed(3)}`);
-    }
-
-    function loadClonedCover(url, targetAspect, label, onLoadMat) {
-      const base = loader.load(url, () => {
-        const tex = base.clone();
-        tex.colorSpace = THREE.SRGBColorSpace;
-        applyCover(tex, targetAspect, label);
-        if (onLoadMat) {
-          onLoadMat.map = tex;
-          onLoadMat.needsUpdate = true;
-        }
-      });
-      base.colorSpace = THREE.SRGBColorSpace;
-      return base;
     }
 
     function makeRng(seed) {
@@ -641,30 +602,8 @@
 
       const style = makeCaseStyle(Math.floor(Math.random() * 1e9) + index * 9973);
 
-      const tintColor = new THREE.Color(album.caseTint || style.tintHex);
-      const tintStrength = album.caseTintStrength !== undefined
-        ? THREE.MathUtils.clamp(album.caseTintStrength * 0.4, 0, 0.3)
-        : style.tintStrength;
-      const tintedCrystalColor = new THREE.Color('#ffffff').lerp(tintColor, tintStrength);
-
-      const frontAspect = (W - 0.24) / (H - 0.24);
-      const backAspect  = (W - 0.16) / (H - 0.16);
-
-      const frontMat = new THREE.MeshStandardMaterial({
-        roughness: 0.28, metalness: 0.04, envMapIntensity: 0.65, transparent: false, depthWrite: true
-      });
-      const frontBackMat = new THREE.MeshStandardMaterial({
-        color: tintedCrystalColor.clone().lerp(new THREE.Color(0xffffff), 0.25),
-        roughness: 0.65, envMapIntensity: 0.65, transparent: false, depthWrite: true
-      });
-      const backMat = new THREE.MeshStandardMaterial({
-        roughness: 0.45, envMapIntensity: 0.7, polygonOffset: true, polygonOffsetFactor: -1
-      });
-
-      loadClonedCover(album.coverUrl, frontAspect, `${album.title}:front`, frontMat);
-      loadClonedCover(album.coverUrl, frontAspect, `${album.title}:frontBack`, frontBackMat);
-      loadClonedCover(album.backUrl || album.coverUrl, backAspect, `${album.title}:back`, backMat);
-
+      const coverTex = loadTex(album.coverUrl);
+      const backTex  = loadTex(album.backUrl || album.coverUrl);
       const discTex  = loadTex(album.discUrl);
       const spineTex = album.spineUrl
         ? loadTex(album.spineUrl)
@@ -677,7 +616,10 @@
       tray.position.z = -TRAY_D / 2;
       group.add(tray);
 
-      const backPlane = new THREE.Mesh(shared.backGeo, backMat);
+      const backPlane = new THREE.Mesh(
+        shared.backGeo,
+        new THREE.MeshStandardMaterial({ map: backTex, roughness: 0.45, envMapIntensity: 0.7, polygonOffset: true, polygonOffsetFactor: -1 })
+      );
       backPlane.rotation.y = Math.PI;
       backPlane.position.z = -TRAY_D - 0.001;
       group.add(backPlane);
@@ -735,9 +677,17 @@
       lidPivot.position.set(trayLeftX, 0, 0);
       group.add(lidPivot);
 
+      const tintColor = new THREE.Color(album.caseTint || style.tintHex);
+      const tintStrength = album.caseTintStrength !== undefined
+        ? THREE.MathUtils.clamp(album.caseTintStrength * 0.4, 0, 0.3)
+        : style.tintStrength;
+      const tintedCrystalColor = new THREE.Color('#ffffff').lerp(tintColor, tintStrength);
       const lidCenterX = (W / 2) + LID_BEVEL;
 
-      const frontArt = new THREE.Mesh(shared.frontGeo, frontMat);
+      const frontArt = new THREE.Mesh(shared.frontGeo, new THREE.MeshStandardMaterial({
+        map: coverTex, roughness: 0.28, metalness: 0.04, envMapIntensity: 0.65,
+        transparent: false, depthWrite: true
+      }));
       frontArt.position.set(lidCenterX, 0, LID_D + 0.002);
       frontArt.renderOrder = 1;
       lidPivot.add(frontArt);
@@ -760,7 +710,12 @@
       lidFrame.renderOrder = 2;
       lidPivot.add(lidFrame);
 
-      const frontArtBack = new THREE.Mesh(shared.frontGeo, frontBackMat);
+      const frontArtBack = new THREE.Mesh(shared.frontGeo, new THREE.MeshStandardMaterial({
+        map: coverTex,
+        color: tintedCrystalColor.clone().lerp(new THREE.Color(0xffffff), 0.25),
+        roughness: 0.65, envMapIntensity: 0.65, transparent: false, depthWrite: true
+      }));
+      frontArtBack.scale.x = -1;
       frontArtBack.rotation.y = Math.PI;
       frontArtBack.position.set(lidCenterX, 0, -0.002);
       frontArtBack.renderOrder = 1;
