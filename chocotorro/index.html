@@ -6,7 +6,7 @@
   <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate" />
   <meta http-equiv="Pragma" content="no-cache" />
   <meta http-equiv="Expires" content="0" />
-  <title>MOPHRA | Albums</title>
+  <title>MOPHRA | test Albums</title>
   <link rel="icon" type="image/png" href="/icon.png" />
   <link rel="preload" href="../../resources/cortina-000000.webp" as="image" />
   <style>
@@ -339,24 +339,47 @@
     scene.add(key);
 
     const loader = new THREE.TextureLoader();
-    function loadTex(url, targetAspect = null) {
-      const t = loader.load(url, (tex) => {
-        if (!targetAspect || !tex.image) return;
-        const imgAspect = tex.image.width / tex.image.height;
 
-        if (imgAspect < targetAspect) {
-          const scale = imgAspect / targetAspect;
-          tex.repeat.set(1, scale);
-          tex.offset.set(0, (1 - scale) / 2);
-        } else if (imgAspect > targetAspect) {
-          const scale = targetAspect / imgAspect;
-          tex.repeat.set(scale, 1);
-          tex.offset.set((1 - scale) / 2, 0);
-        }
-        tex.needsUpdate = true;
-      });
+    function loadTex(url) {
+      const t = loader.load(url);
       t.colorSpace = THREE.SRGBColorSpace;
       return t;
+    }
+
+    function applyCoverUV(tex, targetAspect) {
+      const img = tex.image;
+      if (!img || !img.naturalWidth || !img.naturalHeight) return;
+
+      const imgAspect = img.naturalWidth / img.naturalHeight;
+      tex.wrapS = THREE.ClampToEdgeWrapping;
+      tex.wrapT = THREE.ClampToEdgeWrapping;
+
+      if (imgAspect > targetAspect) {
+        // Imagen más ancha que el hueco: recorta izquierda/derecha
+        const scaleX = targetAspect / imgAspect;
+        tex.repeat.set(scaleX, 1);
+        tex.offset.set((1 - scaleX) / 2, 0);
+      } else {
+        // Imagen más alta/cuadrada que el hueco (ej. 1024x1024 en 2.61x2.28): recorta arriba/abajo
+        const scaleY = imgAspect / targetAspect;
+        tex.repeat.set(1, scaleY);
+        tex.offset.set(0, (1 - scaleY) / 2);
+      }
+      tex.needsUpdate = true;
+    }
+
+    function loadTexCover(url, targetAspect, onReady) {
+      const tex = loader.load(
+        url,
+        () => {
+          applyCoverUV(tex, targetAspect);
+          if (onReady) onReady(tex);
+        },
+        undefined,
+        () => {}
+      );
+      tex.colorSpace = THREE.SRGBColorSpace;
+      return tex;
     }
 
     function makeRng(seed) {
@@ -619,12 +642,19 @@
       const frontAspect = (W - 0.24) / (H - 0.24);
       const backAspect  = (W - 0.16) / (H - 0.16);
 
-      const coverTex = loadTex(album.coverUrl, frontAspect);
-      const backTex  = loadTex(album.backUrl || album.coverUrl, backAspect);
+      const backTex  = loadTexCover(album.backUrl || album.coverUrl, backAspect);
       const discTex  = loadTex(album.discUrl);
       const spineTex = album.spineUrl
         ? loadTex(album.spineUrl)
         : makeSpineTexture(album.title, album.spineColor, album.spineText);
+
+      let frontArtBack;
+      const coverTex = loadTexCover(album.coverUrl, frontAspect, (tex) => {
+        if (frontArtBack) {
+          frontArtBack.material.map = tex;
+          frontArtBack.material.needsUpdate = true;
+        }
+      });
 
       const tray = new THREE.Mesh(shared.trayGeo, [
         trayBodyMat,
@@ -727,12 +757,11 @@
       lidFrame.renderOrder = 2;
       lidPivot.add(lidFrame);
 
-      const frontArtBack = new THREE.Mesh(shared.frontGeo, new THREE.MeshStandardMaterial({
+      frontArtBack = new THREE.Mesh(shared.frontGeo, new THREE.MeshStandardMaterial({
         map: coverTex,
         color: tintedCrystalColor.clone().lerp(new THREE.Color(0xffffff), 0.25),
         roughness: 0.65, envMapIntensity: 0.65, transparent: false, depthWrite: true
       }));
-      frontArtBack.scale.x = -1;
       frontArtBack.rotation.y = Math.PI;
       frontArtBack.position.set(lidCenterX, 0, -0.002);
       frontArtBack.renderOrder = 1;
