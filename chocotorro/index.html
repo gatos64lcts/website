@@ -339,8 +339,22 @@
     scene.add(key);
 
     const loader = new THREE.TextureLoader();
-    function loadTex(url) {
-      const t = loader.load(url);
+    function loadTex(url, targetAspect = null) {
+      const t = loader.load(url, (tex) => {
+        if (!targetAspect || !tex.image) return;
+        const imgAspect = tex.image.width / tex.image.height;
+
+        if (imgAspect < targetAspect) {
+          const scale = imgAspect / targetAspect;
+          tex.repeat.set(1, scale);
+          tex.offset.set(0, (1 - scale) / 2);
+        } else if (imgAspect > targetAspect) {
+          const scale = targetAspect / imgAspect;
+          tex.repeat.set(scale, 1);
+          tex.offset.set((1 - scale) / 2, 0);
+        }
+        tex.needsUpdate = true;
+      });
       t.colorSpace = THREE.SRGBColorSpace;
       return t;
     }
@@ -602,8 +616,11 @@
 
       const style = makeCaseStyle(Math.floor(Math.random() * 1e9) + index * 9973);
 
-      const coverTex = loadTex(album.coverUrl);
-      const backTex  = loadTex(album.backUrl || album.coverUrl);
+      const frontAspect = (W - 0.24) / (H - 0.24);
+      const backAspect  = (W - 0.16) / (H - 0.16);
+
+      const coverTex = loadTex(album.coverUrl, frontAspect);
+      const backTex  = loadTex(album.backUrl || album.coverUrl, backAspect);
       const discTex  = loadTex(album.discUrl);
       const spineTex = album.spineUrl
         ? loadTex(album.spineUrl)
