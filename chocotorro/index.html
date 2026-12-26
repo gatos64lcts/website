@@ -95,28 +95,28 @@
     }
     #ui.hidden { display: none; }
 
-    /* Nombre del álbum sin sombra */
+    /* Nombre del álbum sin sombra (+10px) */
     #albumTitleWrap {
       display: inline-flex;
       align-items: center;
-      min-height: 36px;
+      min-height: 46px;
       text-shadow: none;
     }
     #albumTitle {
       font-family: 'RelicusMono', monospace;
-      font-size: 28px;
+      font-size: 38px;
       font-weight: 700;
       line-height: 1.15;
       letter-spacing: 0.14em;
       color: #ffffff;
-      text-transform: uppercase;
+      text-transform: none;
       white-space: pre;
       text-shadow: none;
     }
     #albumTitleCursor {
       display: inline-block;
       color: #ffffff;
-      font-size: 24px;
+      font-size: 30px;
       margin-left: 4px;
       animation: mophraBlink 0.55s step-end infinite;
     }
@@ -196,9 +196,9 @@
       .mophra-typewriter-albums::after { font-size: 17px; }
       #viewControls { top: calc(52px + env(safe-area-inset-top)); right: 12px; }
       #ui { left: 12px; bottom: calc(14px + env(safe-area-inset-bottom)); gap: 6px; }
-      #albumTitleWrap { min-height: 32px; }
-      #albumTitle { font-size: 25px; }
-      #albumTitleCursor { font-size: 20px; }
+      #albumTitleWrap { min-height: 42px; }
+      #albumTitle { font-size: 35px; }
+      #albumTitleCursor { font-size: 27px; }
       button, .btn-link { padding: 7px 10px; font-size: 11px; }
       #hint { display: none; }
     }
@@ -244,45 +244,30 @@
 
     const DEFAULT_SITE_URL = 'https://tu-sitio-web.com';
 
+    // AQUÍ CAMBIAS O AGREGAS ÁLBUMES Y SUS LINKS (CD, FRENTE, ATRÁS, LOMO Y TINTE)
     const ALBUMS = [
       {
-        title: 'LACRABLACK',
-        url: 'https://tu-sitio-web.com/lacrablack',
+        title: 'BADDy • My Last Sound',
+        url: 'https://mophrarecs.com/releases/albums/my-last-sound/',
+        caseTint: '#ffd500',
+        caseTintStrength: 0.50,
         spineColor: '#F5260A',
         spineText: '#ffffff',
-        coverUrl: 'https://picsum.photos/id/1025/1024/1024',
-        backUrl:  'https://picsum.photos/id/1084/1024/1024',
-        discUrl:  'https://picsum.photos/id/1069/1024/1024',
+        coverUrl: 'releases/albums/my-last-sound/case-mylastsound.webp',
+        backUrl:  'releases/albums/my-last-sound/coverback.webp',
+        discUrl:  'releases/albums/my-last-sound/cd-mylastsound.webp',
         spineUrl: null
       },
       {
         title: 'ATROX',
         url: 'https://tu-sitio-web.com/atrox',
+        caseTint: '#fae100',
+        caseTintStrength: 0.45,
         spineColor: '#fae100',
         spineText: '#0a0a0c',
         coverUrl: 'https://picsum.photos/id/1015/1024/1024',
         backUrl:  'https://picsum.photos/id/1016/1024/1024',
         discUrl:  'https://picsum.photos/id/1018/1024/1024',
-        spineUrl: null
-      },
-      {
-        title: 'KRAITX',
-        url: 'https://tu-sitio-web.com/kraitx',
-        spineColor: '#0ea5e9',
-        spineText: '#ffffff',
-        coverUrl: 'https://picsum.photos/id/1039/1024/1024',
-        backUrl:  'https://picsum.photos/id/1040/1024/1024',
-        discUrl:  'https://picsum.photos/id/1041/1024/1024',
-        spineUrl: null
-      },
-      {
-        title: 'MOZVY',
-        url: 'https://tu-sitio-web.com/mozvy',
-        spineColor: '#e5e7eb',
-        spineText: '#111111',
-        coverUrl: 'https://picsum.photos/id/1050/1024/1024',
-        backUrl:  'https://picsum.photos/id/1051/1024/1024',
-        discUrl:  'https://picsum.photos/id/1052/1024/1024',
         spineUrl: null
       }
     ];
@@ -296,7 +281,6 @@
     function getInspectCamZ() {
       if (innerWidth > 600 && innerWidth >= innerHeight) return 7.4;
       const aspect = Math.max(0.45, innerWidth / Math.max(1, innerHeight));
-      // Mantiene el case y el disco abierto respirando en pantallas verticales
       return THREE.MathUtils.clamp(7.4 / Math.pow(aspect, 0.58), 10.5, 14.5);
     }
 
@@ -361,7 +345,6 @@
       return t;
     }
 
-    // Generador pseudo-aleatorio con semilla para que cada recarga o case sea distinto
     function makeRng(seed) {
       let s = (seed >>> 0) || 1;
       return () => {
@@ -370,94 +353,20 @@
       };
     }
 
-    // Tintes de acrílico realistas (incluye amarillento viejo, azulado, humo y neutro)
     const RANDOM_CASE_TINTS = [
-      '#ffffff', // cristal neutro
-      '#dbeafe', // azulado frío
-      '#fef3c7', // amarillento clásico (acrílico envejecido)
-      '#f5f0e1', // humo cálido
-      '#e2e8f0', // gris claro
-      '#cffafe'  // cyan sutil
+      '#ffffff',
+      '#dbeafe',
+      '#fef3c7',
+      '#f5f0e1',
+      '#e2e8f0',
+      '#cffafe'
     ];
 
-    // Crea mapas procedurales únicos de rayones, polvo y neblina para cada estuche
-    function makeCaseAgingMaps(seed) {
+    function makeCaseStyle(seed) {
       const rng = makeRng(seed);
-      const size = 512;
-
-      const wearCanvas = document.createElement('canvas');
-      wearCanvas.width = wearCanvas.height = size;
-      const wg = wearCanvas.getContext('2d');
-      wg.clearRect(0, 0, size, size);
-
-      const roughCanvas = document.createElement('canvas');
-      roughCanvas.width = roughCanvas.height = size;
-      const rg = roughCanvas.getContext('2d');
-      const baseRough = Math.floor(22 + rng() * 34);
-      rg.fillStyle = `rgb(${baseRough},${baseRough},${baseRough})`;
-      rg.fillRect(0, 0, size, size);
-
-      const hazeCount = 2 + Math.floor(rng() * 4);
-      for (let i = 0; i < hazeCount; i++) {
-        const hx = rng() * size;
-        const hy = rng() * size;
-        const hr = 70 + rng() * 140;
-        const grad = rg.createRadialGradient(hx, hy, 4, hx, hy, hr);
-        grad.addColorStop(0, `rgba(180,180,180,${0.08 + rng() * 0.14})`);
-        grad.addColorStop(1, 'rgba(180,180,180,0)');
-        rg.fillStyle = grad;
-        rg.fillRect(0, 0, size, size);
-      }
-
-      const scratchCount = 28 + Math.floor(rng() * 55);
-      for (let i = 0; i < scratchCount; i++) {
-        const x = rng() * size;
-        const y = rng() * size;
-        const len = 18 + rng() * 185;
-        const ang = rng() * Math.PI * 2;
-        const x2 = x + Math.cos(ang) * len;
-        const y2 = y + Math.sin(ang) * len;
-        const alpha = 0.08 + rng() * 0.34;
-        const lw = rng() > 0.85 ? 1.35 : 0.55 + rng() * 0.5;
-
-        wg.beginPath();
-        wg.moveTo(x, y);
-        wg.lineTo(x2, y2);
-        wg.strokeStyle = `rgba(255,255,255,${alpha})`;
-        wg.lineWidth = lw;
-        wg.stroke();
-
-        rg.beginPath();
-        rg.moveTo(x, y);
-        rg.lineTo(x2, y2);
-        rg.strokeStyle = `rgba(235,235,235,${0.25 + rng() * 0.55})`;
-        rg.lineWidth = lw + 0.3;
-        rg.stroke();
-      }
-
-      const dustCount = 120 + Math.floor(rng() * 200);
-      for (let i = 0; i < dustCount; i++) {
-        const dx = rng() * size;
-        const dy = rng() * size;
-        const r = 0.4 + rng() * 1.4;
-        wg.fillStyle = `rgba(255,255,255,${0.09 + rng() * 0.38})`;
-        wg.fillRect(dx, dy, r, r);
-
-        rg.fillStyle = `rgba(210,210,210,${0.2 + rng() * 0.45})`;
-        rg.fillRect(dx, dy, r, r);
-      }
-
-      const wearTex = new THREE.CanvasTexture(wearCanvas);
-      wearTex.colorSpace = THREE.SRGBColorSpace;
-      const roughTex = new THREE.CanvasTexture(roughCanvas);
-
       return {
-        wearTex,
-        roughTex,
-        bumpTex: roughTex,
         tintHex: RANDOM_CASE_TINTS[Math.floor(rng() * RANDOM_CASE_TINTS.length)],
-        tintStrength: 0.12 + rng() * 0.24,
-        wearOpacity: 0.22 + rng() * 0.34,
+        tintStrength: 0.12 + rng() * 0.2,
         yellowEdge: rng() > 0.45
       };
     }
@@ -641,10 +550,24 @@
 
     const shared = {
       trayGeo: applySpineMaterialToTray(makeBeveledCaseGeometry(W, H, TRAY_D, 0.065, TRAY_BEVEL, 0.02, 6)),
-      lidGeo: makeBeveledCaseGeometry(W, H, LID_D, 0.06, LID_BEVEL, 0.014, 6),
+      lidRimGeo: (() => {
+        const s = makeRoundedShape(W, H, 0.06);
+        const hole = makeRoundedShape(W - 0.24, H - 0.24, 0.04);
+        s.holes.push(hole);
+        const g = new THREE.ExtrudeGeometry(s, {
+          depth: Math.max(0.01, LID_D - 0.014 * 2),
+          bevelEnabled: true,
+          bevelSegments: 6,
+          steps: 1,
+          bevelSize: LID_BEVEL,
+          bevelThickness: 0.014,
+          curveSegments: 6
+        });
+        g.center();
+        return g;
+      })(),
       backGeo: makeRoundedArtworkGeometry(W - 0.16, H - 0.16, 0.045),
       frontGeo: makeRoundedArtworkGeometry(W - 0.24, H - 0.24, 0.04),
-      wearOverlayGeo: makeRoundedArtworkGeometry(W - 0.04, H - 0.04, 0.055),
       wellGeo: (() => {
         const s = makeRoundedShape(W - 0.18, H - 0.18, 0.04);
         const h = new THREE.Path();
@@ -677,7 +600,7 @@
       const group = new THREE.Group();
       group.userData.index = index;
 
-      const aging = makeCaseAgingMaps(Math.floor(Math.random() * 1e9) + index * 9973);
+      const style = makeCaseStyle(Math.floor(Math.random() * 1e9) + index * 9973);
 
       const coverTex = loadTex(album.coverUrl);
       const backTex  = loadTex(album.backUrl || album.coverUrl);
@@ -700,20 +623,6 @@
       backPlane.rotation.y = Math.PI;
       backPlane.position.z = -TRAY_D - 0.001;
       group.add(backPlane);
-
-      const backWear = new THREE.Mesh(
-        shared.wearOverlayGeo,
-        new THREE.MeshBasicMaterial({
-          map: aging.wearTex,
-          transparent: true,
-          opacity: aging.wearOpacity * 0.7,
-          blending: THREE.AdditiveBlending,
-          depthWrite: false
-        })
-      );
-      backWear.rotation.y = Math.PI;
-      backWear.position.z = -TRAY_D - 0.004;
-      group.add(backWear);
 
       const trayInner = new THREE.Group();
       trayInner.position.set(0, 0, 0.002);
@@ -768,55 +677,38 @@
       lidPivot.position.set(trayLeftX, 0, 0);
       group.add(lidPivot);
 
-      const tintColor = new THREE.Color(album.caseTint || aging.tintHex);
+      const tintColor = new THREE.Color(album.caseTint || style.tintHex);
       const tintStrength = album.caseTintStrength !== undefined
         ? THREE.MathUtils.clamp(album.caseTintStrength * 0.4, 0, 0.3)
-        : aging.tintStrength;
+        : style.tintStrength;
       const tintedCrystalColor = new THREE.Color('#ffffff').lerp(tintColor, tintStrength);
       const lidCenterX = (W / 2) + LID_BEVEL;
 
       const frontArt = new THREE.Mesh(shared.frontGeo, new THREE.MeshStandardMaterial({
-        map: coverTex, roughness: 0.32, metalness: 0.04, envMapIntensity: 0.65,
+        map: coverTex, roughness: 0.28, metalness: 0.04, envMapIntensity: 0.65,
         transparent: false, depthWrite: true
       }));
       frontArt.position.set(lidCenterX, 0, LID_D + 0.002);
       frontArt.renderOrder = 1;
       lidPivot.add(frontArt);
 
-      const lidFrame = new THREE.Mesh(shared.lidGeo, new THREE.MeshPhysicalMaterial({
+      // Marco de acrílico más presente SOLO en los bordes (no tapa la imagen)
+      const lidFrame = new THREE.Mesh(shared.lidRimGeo, new THREE.MeshPhysicalMaterial({
         color: tintedCrystalColor,
-        roughnessMap: aging.roughTex,
-        bumpMap: aging.bumpTex,
-        bumpScale: 0.004,
         transparent: true,
-        opacity: 0.12,
-        roughness: 0.85,
-        metalness: 0.02,
+        opacity: 0.38,
+        roughness: 0.06,
+        metalness: 0.06,
         clearcoat: 1.0,
-        clearcoatRoughness: 0.08,
-        clearcoatRoughnessMap: aging.roughTex,
-        ior: 1.49,
-        reflectivity: 0.88,
-        envMapIntensity: 0.95,
+        clearcoatRoughness: 0.03,
+        ior: 1.52,
+        reflectivity: 1.0,
+        envMapIntensity: 1.6,
         depthWrite: false
       }));
       lidFrame.position.set(lidCenterX, 0, LID_D / 2);
       lidFrame.renderOrder = 2;
       lidPivot.add(lidFrame);
-
-      const frontWear = new THREE.Mesh(
-        shared.wearOverlayGeo,
-        new THREE.MeshBasicMaterial({
-          map: aging.wearTex,
-          transparent: true,
-          opacity: aging.wearOpacity,
-          blending: THREE.AdditiveBlending,
-          depthWrite: false
-        })
-      );
-      frontWear.position.set(lidCenterX, 0, LID_D + 0.008);
-      frontWear.renderOrder = 3;
-      lidPivot.add(frontWear);
 
       const frontArtBack = new THREE.Mesh(shared.frontGeo, new THREE.MeshStandardMaterial({
         map: coverTex,
@@ -830,8 +722,8 @@
       lidPivot.add(frontArtBack);
 
       const hingeMat = new THREE.MeshPhysicalMaterial({
-        color: aging.yellowEdge ? 0x2c2922 : 0x22252b,
-        roughness: aging.yellowEdge ? 0.42 : 0.35,
+        color: style.yellowEdge ? 0x2c2922 : 0x22252b,
+        roughness: style.yellowEdge ? 0.42 : 0.35,
         metalness: 0.14,
         clearcoat: 0.5
       });
