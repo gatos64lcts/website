@@ -95,29 +95,33 @@
     }
     #ui.hidden { display: none; }
 
-    /* Nombre del álbum sin sombra (+10px) */
+    /* Nombre del álbum sin sombra, ajustado para no recortarse */
     #albumTitleWrap {
       display: inline-flex;
       align-items: center;
-      min-height: 46px;
+      min-height: 42px;
+      max-width: calc(100vw - 180px);
       text-shadow: none;
     }
     #albumTitle {
       font-family: 'RelicusMono', monospace;
-      font-size: 38px;
+      font-size: clamp(20px, 2.6vw, 32px);
       font-weight: 700;
       line-height: 1.15;
-      letter-spacing: 0.14em;
+      letter-spacing: 0.08em;
       color: #ffffff;
       text-transform: none;
-      white-space: pre;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
       text-shadow: none;
     }
     #albumTitleCursor {
       display: inline-block;
       color: #ffffff;
-      font-size: 30px;
+      font-size: clamp(18px, 2.2vw, 26px);
       margin-left: 4px;
+      flex-shrink: 0;
       animation: mophraBlink 0.55s step-end infinite;
     }
 
@@ -196,9 +200,9 @@
       .mophra-typewriter-albums::after { font-size: 17px; }
       #viewControls { top: calc(52px + env(safe-area-inset-top)); right: 12px; }
       #ui { left: 12px; bottom: calc(14px + env(safe-area-inset-bottom)); gap: 6px; }
-      #albumTitleWrap { min-height: 42px; }
-      #albumTitle { font-size: 35px; }
-      #albumTitleCursor { font-size: 27px; }
+      #albumTitleWrap { min-height: 36px; max-width: calc(100vw - 140px); }
+      #albumTitle { font-size: clamp(18px, 5vw, 24px); letter-spacing: 0.06em; }
+      #albumTitleCursor { font-size: 18px; }
       button, .btn-link { padding: 7px 10px; font-size: 11px; }
       #hint { display: none; }
     }
@@ -618,7 +622,14 @@
 
       const backPlane = new THREE.Mesh(
         shared.backGeo,
-        new THREE.MeshStandardMaterial({ map: backTex, roughness: 0.45, envMapIntensity: 0.7, polygonOffset: true, polygonOffsetFactor: -1 })
+        new THREE.MeshStandardMaterial({
+          map: backTex,
+          roughness: 0.45,
+          envMapIntensity: 0.6,
+          side: THREE.DoubleSide,
+          polygonOffset: true,
+          polygonOffsetFactor: -1
+        })
       );
       backPlane.rotation.y = Math.PI;
       backPlane.position.z = -TRAY_D - 0.001;
@@ -652,16 +663,30 @@
       discGroup.position.set(0, 0, 0.022);
       group.add(discGroup);
 
+      // Frente del CD: respeta el rojo/negro real sin lavarlo
       const discFace = new THREE.Mesh(shared.discGeo, new THREE.MeshStandardMaterial({
-        map: discTex, roughnessMap: shared.discRough, metalness: 0.45, roughness: 0.32, side: THREE.FrontSide
+        map: discTex,
+        roughnessMap: shared.discRough,
+        metalness: 0.22,
+        roughness: 0.42,
+        envMapIntensity: 0.42,
+        side: THREE.FrontSide
       }));
       discFace.position.z = 0.006;
       discGroup.add(discFace);
 
+      // Reverso del CD: difracción más controlada
       const discBack = new THREE.Mesh(shared.discGeo, new THREE.MeshPhysicalMaterial({
-        map: shared.dataLayerTex, roughnessMap: shared.discRough, metalness: 0.78, roughness: 0.18,
-        clearcoat: 1.0, clearcoatRoughness: 0.05, iridescence: 1.0, iridescenceIOR: 1.75,
-        envMapIntensity: 0.75, side: THREE.FrontSide
+        map: shared.dataLayerTex,
+        roughnessMap: shared.discRough,
+        metalness: 0.65,
+        roughness: 0.22,
+        clearcoat: 0.85,
+        clearcoatRoughness: 0.08,
+        iridescence: 0.65,
+        iridescenceIOR: 1.45,
+        envMapIntensity: 0.65,
+        side: THREE.FrontSide
       }));
       discBack.rotation.y = Math.PI;
       discBack.position.z = -0.006;
@@ -692,18 +717,18 @@
       frontArt.renderOrder = 1;
       lidPivot.add(frontArt);
 
-      // Marco de acrílico más presente SOLO en los bordes (no tapa la imagen)
+      // Marco acrílico del case: cristal limpio sin halo gris
       const lidFrame = new THREE.Mesh(shared.lidRimGeo, new THREE.MeshPhysicalMaterial({
         color: tintedCrystalColor,
         transparent: true,
-        opacity: 0.38,
-        roughness: 0.06,
-        metalness: 0.06,
+        opacity: 0.22,
+        roughness: 0.12,
+        metalness: 0.02,
         clearcoat: 1.0,
-        clearcoatRoughness: 0.03,
-        ior: 1.52,
-        reflectivity: 1.0,
-        envMapIntensity: 1.6,
+        clearcoatRoughness: 0.06,
+        ior: 1.49,
+        reflectivity: 0.85,
+        envMapIntensity: 0.95,
         depthWrite: false
       }));
       lidFrame.position.set(lidCenterX, 0, LID_D / 2);
