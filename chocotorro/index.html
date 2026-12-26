@@ -6,7 +6,7 @@
   <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate" />
   <meta http-equiv="Pragma" content="no-cache" />
   <meta http-equiv="Expires" content="0" />
-  <title>MOPHRA | Albums</title>
+  <title>MOPHRA |ok Albums</title>
   <link rel="icon" type="image/png" href="/icon.png" />
   <link rel="preload" href="../../resources/cortina-000000.webp" as="image" />
   <style>
@@ -91,6 +91,7 @@
     #ui {
       position: fixed; left: 20px; bottom: calc(20px + env(safe-area-inset-bottom));
       display: flex; flex-direction: column; align-items: flex-start; gap: 8px;
+      max-width: calc(100vw - 180px);
       z-index: 10;
     }
     #ui.hidden { display: none; }
@@ -100,7 +101,8 @@
       display: inline-flex;
       align-items: center;
       min-height: 42px;
-      max-width: calc(100vw - 180px);
+      min-width: 0;
+      max-width: 100%;
       text-shadow: none;
     }
     #albumTitle {
@@ -199,8 +201,8 @@
       .mophra-typewriter-albums { font-size: 22px; }
       .mophra-typewriter-albums::after { font-size: 17px; }
       #viewControls { top: calc(52px + env(safe-area-inset-top)); right: 12px; }
-      #ui { left: 12px; bottom: calc(14px + env(safe-area-inset-bottom)); gap: 6px; }
-      #albumTitleWrap { min-height: 36px; max-width: calc(100vw - 140px); }
+      #ui { left: 12px; bottom: calc(14px + env(safe-area-inset-bottom)); gap: 6px; max-width: calc(100vw - 132px); }
+      #albumTitleWrap { min-height: 36px; }
       #albumTitle { font-size: clamp(18px, 5vw, 24px); letter-spacing: 0.06em; }
       #albumTitleCursor { font-size: 18px; }
       button, .btn-link { padding: 7px 10px; font-size: 11px; }
@@ -571,7 +573,7 @@
         return g;
       })(),
       backGeo: makeRoundedArtworkGeometry(W - 0.16, H - 0.16, 0.045),
-      frontGeo: makeRoundedArtworkGeometry(W - 0.24, H - 0.24, 0.04),
+      frontGeo: makeRoundedArtworkGeometry(H - 0.24, H - 0.24, 0.04),
       wellGeo: (() => {
         const s = makeRoundedShape(W - 0.18, H - 0.18, 0.04);
         const h = new THREE.Path();
@@ -675,25 +677,29 @@
       discFace.position.z = 0.006;
       discGroup.add(discFace);
 
-      // Reverso del CD: difracción más controlada
+      // Reverso del CD: difracción más controlada sin aro blanco brillante
       const discBack = new THREE.Mesh(shared.discGeo, new THREE.MeshPhysicalMaterial({
         map: shared.dataLayerTex,
         roughnessMap: shared.discRough,
-        metalness: 0.65,
-        roughness: 0.22,
-        clearcoat: 0.85,
-        clearcoatRoughness: 0.08,
-        iridescence: 0.65,
-        iridescenceIOR: 1.45,
-        envMapIntensity: 0.65,
+        metalness: 0.45,
+        roughness: 0.32,
+        clearcoat: 0.55,
+        clearcoatRoughness: 0.18,
+        iridescence: 0.45,
+        iridescenceIOR: 1.35,
+        envMapIntensity: 0.35,
         side: THREE.FrontSide
       }));
       discBack.rotation.y = Math.PI;
       discBack.position.z = -0.006;
       discGroup.add(discBack);
 
+      // Borde oscuro para evitar el aro blanco/plateado en el contorno
       const discEdge = new THREE.Mesh(shared.discEdgeGeo, new THREE.MeshStandardMaterial({
-        color: 0xcfd6e0, metalness: 0.85, roughness: 0.25, side: THREE.DoubleSide
+        color: 0x181a1f,
+        metalness: 0.4,
+        roughness: 0.55,
+        side: THREE.DoubleSide
       }));
       discEdge.rotation.x = Math.PI / 2;
       discGroup.add(discEdge);
@@ -713,22 +719,22 @@
         map: coverTex, roughness: 0.28, metalness: 0.04, envMapIntensity: 0.65,
         transparent: false, depthWrite: true
       }));
-      frontArt.position.set(lidCenterX, 0, LID_D + 0.002);
+      frontArt.position.set(lidCenterX + 0.08, 0, LID_D + 0.002);
       frontArt.renderOrder = 1;
       lidPivot.add(frontArt);
 
-      // Marco acrílico del case: cristal limpio sin halo gris
+      // Marco acrílico más sutil (sin bloque gris)
       const lidFrame = new THREE.Mesh(shared.lidRimGeo, new THREE.MeshPhysicalMaterial({
         color: tintedCrystalColor,
         transparent: true,
-        opacity: 0.22,
-        roughness: 0.12,
-        metalness: 0.02,
-        clearcoat: 1.0,
-        clearcoatRoughness: 0.06,
-        ior: 1.49,
-        reflectivity: 0.85,
-        envMapIntensity: 0.95,
+        opacity: 0.11,
+        roughness: 0.18,
+        metalness: 0.0,
+        clearcoat: 0.7,
+        clearcoatRoughness: 0.12,
+        ior: 1.45,
+        reflectivity: 0.5,
+        envMapIntensity: 0.45,
         depthWrite: false
       }));
       lidFrame.position.set(lidCenterX, 0, LID_D / 2);
@@ -742,7 +748,7 @@
       }));
       frontArtBack.scale.x = -1;
       frontArtBack.rotation.y = Math.PI;
-      frontArtBack.position.set(lidCenterX, 0, -0.002);
+      frontArtBack.position.set(lidCenterX + 0.08, 0, -0.002);
       frontArtBack.renderOrder = 1;
       lidPivot.add(frontArtBack);
 
