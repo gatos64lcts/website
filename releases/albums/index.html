@@ -591,7 +591,7 @@
     <button data-view="front">Frente</button>
     <button data-view="back">Atrás</button>
     <button id="resetCam">Reset</button>
-    <a id="viewNow" class="btn-link btn-highlight" href="https://tu-sitio-web.com" target="_blank" rel="noopener noreferrer">View now ↗</a>
+    <a id="viewNow" class="btn-link btn-highlight" href="https://tu-sitio-web.com">View now</a>
   </div>
 
   <div id="ui" class="hidden">
@@ -1592,7 +1592,7 @@
         const link = e.target.closest('a');
         if (!link) return;
         const href = link.getAttribute('href');
-        if (href && (href.startsWith('/') || href.startsWith('.')) && !link.getAttribute('target') && !link.hasAttribute('download')) {
+        if (href && (href.startsWith('/') || href.startsWith('.') || href.startsWith('https://')) && !link.getAttribute('target') && !link.hasAttribute('download')) {
           e.preventDefault();
           if (cortina) {
             cortina.classList.remove('abrir');
