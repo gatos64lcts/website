@@ -160,12 +160,13 @@
       text-shadow: none;
     }
 
-    /* --- Estilos del Menú Global MOPHRA (IZQUIERDA) --- */
+    /* --- Estilos del Menú Global MOPHRA (IZQUIERDA) — COPIADOS SIN ALTERAR TAMAÑO --- */
     .mophra-global-container {
       position: fixed !important; top: 0 !important; left: 0 !important; right: 0 !important; bottom: 0 !important;
-      width: 100% !important; height: 100dvh !important;
+      width: 100% !important; height: 100vh !important;
       background-color: transparent !important;
       overflow: hidden !important;
+      overflow-x: hidden !important;
       font-family: 'RelicusMono', monospace !important; user-select: none !important; z-index: 999999 !important; pointer-events: none !important;
     }
 
@@ -173,9 +174,9 @@
     @keyframes salidaBotonIzquierda { 0% { transform: translateY(0); opacity: 1; } 30% { transform: translateY(8px); opacity: 1; } 100% { transform: translateY(-100px); opacity: 0; } }
 
     .mophra-global-btn {
-      position: fixed !important; top: calc(18px + env(safe-area-inset-top)) !important; left: 20px !important; z-index: 1000000 !important;
+      position: fixed !important; top: 30px !important; left: 30px !important; z-index: 1000000 !important;
       background: rgba(255, 255, 255, 0.1) !important; border: 1px solid rgba(255, 255, 255, 0.2) !important;
-      border-radius: 50% !important; width: 62px !important; height: 62px !important; cursor: pointer !important;
+      border-radius: 50% !important; width: 78px !important; height: 78px !important; cursor: pointer !important;
       display: flex !important; align-items: center !important; justify-content: center !important;
       backdrop-filter: blur(5px) !important; pointer-events: auto !important; padding: 0 !important; opacity: 0 !important;
       transition: background 0.3s, transform 0.3s !important;
@@ -185,7 +186,7 @@
     .mophra-global-btn.animar-salida { opacity: 1 !important; animation: salidaBotonIzquierda 0.5s cubic-bezier(0.25, 1, 0.5, 1) forwards !important; }
     .mophra-global-btn:hover { background: rgba(255, 255, 255, 0.25) !important; transform: scale(1.05) !important; }
 
-    .mophra-svg-element { width: 58px !important; height: 58px !important; display: block !important; transition: transform 0.5s cubic-bezier(0.68, -0.55, 0.265, 1.55); pointer-events: none; }
+    .mophra-svg-element { width: 76px !important; height: 76px !important; display: block !important; transition: transform 0.5s cubic-bezier(0.68, -0.55, 0.265, 1.55); pointer-events: none; }
     #mophraVectorPath { transition: opacity 0.2s ease, d 0.2s ease; }
     .mophra-global-container.menu-open .mophra-svg-element { transform: rotate(180deg); }
     .mophra-global-container.menu-open { pointer-events: auto !important; }
@@ -198,23 +199,31 @@
       transition: transform 0.4s cubic-bezier(0.77, 0, 0.175, 1) !important;
       pointer-events: none !important;
     }
+
     .mophra-global-container.menu-open .mophra-global-overlay { transform: translateX(0) !important; pointer-events: auto !important; }
 
     .mophra-signs-nav {
-      position: absolute !important; left: 0 !important; top: 0 !important; height: 100% !important; max-height: 100dvh !important;
+      position: absolute !important; left: 0 !important; top: 0 !important; height: 100% !important; max-height: 100vh !important;
       display: flex !important; flex-direction: column !important; align-items: flex-start !important;
       padding-left: 40px !important;
-      padding-top: 112px !important;
+      padding-top: 130px !important;
       padding-bottom: 90px !important; box-sizing: border-box !important;
       z-index: 100000 !important; pointer-events: none !important;
       overflow-y: auto !important;
       overflow-x: hidden !important;
       -webkit-overflow-scrolling: touch !important;
       overscroll-behavior: contain !important;
+
       scrollbar-width: none !important;
       -ms-overflow-style: none !important;
     }
-    .mophra-signs-nav::-webkit-scrollbar { display: none !important; width: 0 !important; background: transparent !important; }
+
+    .mophra-signs-nav::-webkit-scrollbar {
+      display: none !important;
+      width: 0 !important;
+      background: transparent !important;
+    }
+
     .mophra-global-container.menu-open .mophra-signs-nav { pointer-events: auto !important; }
 
     .mophra-sign-item {
@@ -225,11 +234,13 @@
       pointer-events: none !important; visibility: hidden !important;
       transition: transform 0.4s cubic-bezier(0.77, 0, 0.175, 1), color 0.1s ease 0s, visibility 0s linear 0.4s !important;
     }
+
     .mophra-global-container.menu-open .mophra-sign-item {
       transform: translateX(0) !important;
       pointer-events: auto !important;
       visibility: visible !important;
     }
+
     .mophra-global-container.menu-open .mophra-sign-item:nth-child(1) { transition-delay: 0.15s, 0s, 0.15s !important; }
     .mophra-global-container.menu-open .mophra-sign-item:nth-child(2) { transition-delay: 0.22s, 0s, 0.22s !important; }
     .mophra-global-container.menu-open .mophra-sign-item:nth-child(3) { transition-delay: 0.29s, 0s, 0.29s !important; }
@@ -251,7 +262,12 @@
       text-transform: lowercase !important;
       touch-action: manipulation !important;
     }
-    #mophraMoreDropdown .mophra-sign-link { text-transform: lowercase !important; cursor: pointer !important; touch-action: manipulation !important; }
+
+    #mophraMoreDropdown .mophra-sign-link {
+      text-transform: lowercase !important;
+      cursor: pointer !important;
+      touch-action: manipulation !important;
+    }
 
     .mophra-frolov-icon {
       width: clamp(28px, 3.8vw, 44px) !important;
@@ -262,6 +278,7 @@
       position: relative !important;
       transition: transform 0.5s cubic-bezier(0.68, -0.55, 0.265, 1.55) !important;
     }
+
     .mophra-frolov-icon span {
       display: block !important;
       height: clamp(3px, 0.4vw, 5px) !important;
@@ -281,9 +298,28 @@
       align-items: center !important;
       transform: rotate(0deg) !important;
     }
-    #mophraMoreDropdown .mophra-frolov-icon .line-top { position: absolute !important; width: 100% !important; margin: 0 !important; transform: rotate(90deg) !important; }
-    #mophraMoreDropdown .mophra-frolov-icon .line-mid { position: absolute !important; width: 100% !important; margin: 0 !important; transform: rotate(0deg) !important; }
-    #mophraMoreDropdown .mophra-frolov-icon .line-bot { position: absolute !important; width: 100% !important; margin: 0 !important; opacity: 0 !important; transform: scale(0) !important; }
+
+    #mophraMoreDropdown .mophra-frolov-icon .line-top {
+      position: absolute !important;
+      width: 100% !important;
+      margin: 0 !important;
+      transform: rotate(90deg) !important;
+    }
+
+    #mophraMoreDropdown .mophra-frolov-icon .line-mid {
+      position: absolute !important;
+      width: 100% !important;
+      margin: 0 !important;
+      transform: rotate(0deg) !important;
+    }
+
+    #mophraMoreDropdown .mophra-frolov-icon .line-bot {
+      position: absolute !important;
+      width: 100% !important;
+      margin: 0 !important;
+      opacity: 0 !important;
+      transform: scale(0) !important;
+    }
 
     #mophraMoreDropdown.submenu-open .mophra-frolov-icon { transform: rotate(180deg) !important; }
     #mophraMoreDropdown.submenu-open .mophra-frolov-icon .line-top { opacity: 0 !important; transform: rotate(90deg) scaleX(0) !important; }
@@ -318,6 +354,7 @@
       margin-top: 0px !important;
       padding-right: 20px !important;
     }
+
     .mophra-submenu:not(.more-submenu-horizontal) .mophra-submenu-inner {
       min-height: 0 !important;
       overflow: hidden !important;
@@ -325,6 +362,7 @@
       flex-direction: column !important;
       align-items: flex-start !important;
     }
+
     .mophra-dropdown-wrapper.submenu-open .mophra-submenu:not(.more-submenu-horizontal) {
       grid-template-rows: 1fr !important;
       opacity: 1 !important;
@@ -344,6 +382,7 @@
       padding-right: 0 !important;
       transition: grid-template-columns 0.45s cubic-bezier(0.25, 1, 0.5, 1), opacity 0.3s ease, margin-left 0.45s cubic-bezier(0.25, 1, 0.5, 1), visibility 0s linear 0.45s !important;
     }
+
     .mophra-submenu.more-submenu-horizontal .mophra-submenu-inner {
       min-width: 0 !important;
       min-height: 0 !important;
@@ -354,6 +393,7 @@
       align-items: center !important;
       gap: 24px !important;
     }
+
     #mophraMoreDropdown.submenu-open .mophra-submenu.more-submenu-horizontal {
       grid-template-columns: 1fr !important;
       opacity: 1 !important;
@@ -375,6 +415,7 @@
       transform: translate3d(0, -6px, 0) !important;
       transition: color 0.15s ease, transform 0.12s cubic-bezier(0.15, 1, 0.3, 1), opacity 0.3s ease !important;
     }
+
     .mophra-submenu.more-submenu-horizontal .mophra-sub-item {
       transform: translate3d(-14px, 0, 0) !important;
       white-space: nowrap !important;
@@ -382,6 +423,7 @@
       line-height: 1 !important;
       pointer-events: none !important;
     }
+
     #mophraMoreDropdown.submenu-open .mophra-submenu.more-submenu-horizontal .mophra-sub-item { pointer-events: auto !important; }
 
     .mophra-sub-img-link { display: inline-flex !important; align-items: center !important; flex-shrink: 0 !important; overflow: visible !important; }
@@ -417,6 +459,18 @@
     .mophra-sub-img-link:hover img { transform: scale(1.06) !important; filter: brightness(1.15) !important; }
     .mophra-sub-item.artist-item { text-transform: none !important; }
 
+    @media (max-width: 768px) {
+      .mophra-global-btn { top: 12px !important; left: 12px !important; width: 54px !important; height: 54px !important; }
+      .mophra-svg-element { width: 36px !important; height: 36px !important; }
+      .mophra-sign-item { font-size: clamp(48px, 10vw, 58px) !important; }
+      .mophra-sub-item { font-size: clamp(28px, 7vw, 34px) !important; }
+      .mophra-signs-nav { padding-left: 15px !important; padding-top: 85px !important; padding-bottom: 70px !important; }
+      #mophraMoreDropdown.submenu-open .mophra-submenu.more-submenu-horizontal { margin-left: 14px !important; }
+      .mophra-submenu.more-submenu-horizontal .mophra-submenu-inner { gap: 14px !important; }
+      .mophra-submenu.more-submenu-horizontal .mophra-sub-item { font-size: clamp(18px, 4.5vw, 26px) !important; }
+      .mophra-sub-img-link img { height: clamp(34px, 7.5vw, 46px) !important; }
+    }
+
     /* Cortina metálica de transición */
     .cortina-contenedor {
       position: fixed;
@@ -448,23 +502,11 @@
       object-fit: cover;
     }
 
-    @media (max-width: 768px) {
-      .mophra-global-btn { top: calc(12px + env(safe-area-inset-top)) !important; left: 12px !important; width: 48px !important; height: 48px !important; }
-      .mophra-svg-element { width: 34px !important; height: 34px !important; }
-      .mophra-sign-item { font-size: clamp(44px, 10vw, 56px) !important; }
-      .mophra-sub-item { font-size: clamp(26px, 7vw, 34px) !important; }
-      .mophra-signs-nav { padding-left: 15px !important; padding-top: 82px !important; padding-bottom: 70px !important; }
-      #mophraMoreDropdown.submenu-open .mophra-submenu.more-submenu-horizontal { margin-left: 14px !important; }
-      .mophra-submenu.more-submenu-horizontal .mophra-submenu-inner { gap: 14px !important; }
-      .mophra-submenu.more-submenu-horizontal .mophra-sub-item { font-size: clamp(18px, 4.5vw, 26px) !important; }
-      .mophra-sub-img-link img { height: clamp(34px, 7.5vw, 46px) !important; }
-    }
-
     @media (max-width: 600px) {
       .mophra-tw-wrap { top: calc(14px + env(safe-area-inset-top)); }
       .mophra-typewriter-albums { font-size: 22px; }
       .mophra-typewriter-albums::after { font-size: 17px; }
-      #viewControls { top: calc(68px + env(safe-area-inset-top)); right: 12px; }
+      #viewControls { top: calc(52px + env(safe-area-inset-top)); right: 12px; }
       #ui { left: 16px; bottom: calc(16px + env(safe-area-inset-bottom)); gap: 6px; max-width: calc(100vw - 32px); }
       #albumTitleWrap { min-height: 32px; }
       #albumTitle { font-size: 24px; letter-spacing: 0.08em; }
@@ -475,11 +517,32 @@
   </style>
 </head>
 <body>
+  <div class="mophra-tw-wrap">
+    <span class="mophra-typewriter-albums">Albums</span>
+  </div>
+
+  <div id="viewControls" class="hidden">
+    <button id="toggleLid">Abrir / Cerrar tapa</button>
+    <button data-view="front">Frente</button>
+    <button data-view="back">Atrás</button>
+    <button id="resetCam">Reset</button>
+    <a id="viewNow" class="btn-link btn-highlight" href="https://tu-sitio-web.com" target="_blank" rel="noopener noreferrer">View now ↗</a>
+  </div>
+
+  <div id="ui" class="hidden">
+    <div id="albumTitleWrap">
+      <span id="albumTitle"></span><span id="albumTitleCursor">▋</span>
+    </div>
+    <button id="backShelf">← Volver al estante</button>
+  </div>
+
+  <div id="hint">Scroll o arrastra horizontalmente</div>
+
   <!-- MENÚ PRINCIPAL MOPHRA (IZQUIERDA) -->
   <div class="mophra-global-container" id="mophraGlobalMenu">
     <div class="mophra-global-overlay"></div>
 
-    <button class="mophra-global-btn" id="mophraVectorBtn" title="Ver menú" aria-label="Ver menú">
+    <button class="mophra-global-btn" id="mophraVectorBtn" title="Ver menú">
       <svg id="mophraSvgLogo" viewBox="0 0 1000 1000" class="mophra-svg-element">
         <path id="mophraVectorPath" fill="#ffffff" d="M486.86,74.1l43.7.72c315.79,23.24,500.51,374.15,332.93,647.91-158.69,259.22-531.3,272.98-709.23,26.4C-45.68,472.05,147.58,85.24,486.86,74.1ZM901.07,465.81c-8.75-115.9-71.16-224.09-164.68-291.82-181.81-131.66-436.09-88.78-565.13,93.5-40.96,57.86-66.79,127.33-72.19,198.31h239.5l90,89.98,54.06-53.99-123.49-126.35,137.92-138.24,3.93-.93,140.01,139.17-123.49,126.35,53.92,52.94,89.14-88.93h240.5ZM499.7,267.88l-107.56,108.29,108.29,107.56,107.56-108.29-108.29-107.56ZM240.07,489.81H98.07c-2.86,10.5.77,21.33,0,32h110.5l31.5-32ZM297.07,489.81h-23.5l-31.5,32h23.5l31.5-32ZM757.07,521.81l-31.5-32h-23.5l32.5,32h22.5ZM902.07,489.81h-143l31.5,32h111.5c-.77-10.67,2.86-21.5,0-32ZM187.07,577.81h85.5l71.03-71.02c.78-1.08.51-1.86,0-2.96-.39-.84-12.26-12.79-13.17-12.95l-54.38,53.41-57.28.72c-2.03.6-27.76,26.59-30.21,29.79-.77,1.01-1.93,1.26-1.49,3.01ZM813.07,577.81l-32.7-32.8-56.28-.72-55.38-53.41c-.91.16-12.78,12.11-13.17,12.95-.51,1.1-.78,1.88,0,2.96l71.03,71.02h86.5ZM710.9,843.65l-.36-115.82-210.12-209.95-210.16,209.63.3,116.29c102.67,64.08,233.16,76.11,347.01,35.03,25.59-9.24,49.76-21.75,73.32-35.18ZM131.07,632.81h144.5l98.48-98.5-12.48-12.48-78.52,78.46-119.46.54-32.52,31.98ZM868.07,632.81l-32.52-31.98-119.46-.54-78.52-78.46c-2.2,3.31-12.84,10.05-11.03,13.96l97.03,97.02h144.5ZM185.07,544.81h-85l4.88,32.42,47.41.37,32.7-32.8ZM900.07,544.81h-86l32.7,32.8,48.41-.37,4.88-32.42ZM871.07,656.81h-156.5l-106-105.98-20.43,21.34,145.93,146.14v109.5c60.22-42.95,108.18-102.77,137-171ZM266.07,827.81v-109.5l145.98-146-21.48-20.54-106,105.04h-155.5c28.8,68.24,76.78,128.03,137,171ZM129.07,600.81h-19l4.01,15,14.99-15ZM890.07,600.81h-20l15.99,16,4.01-16Z"/>
       </svg>
@@ -568,27 +631,6 @@
       </div>
     </nav>
   </div>
-
-  <div class="mophra-tw-wrap">
-    <span class="mophra-typewriter-albums">Albums</span>
-  </div>
-
-  <div id="viewControls" class="hidden">
-    <button id="toggleLid">Abrir / Cerrar tapa</button>
-    <button data-view="front">Frente</button>
-    <button data-view="back">Atrás</button>
-    <button id="resetCam">Reset</button>
-    <a id="viewNow" class="btn-link btn-highlight" href="https://tu-sitio-web.com" target="_blank" rel="noopener noreferrer">View now ↗</a>
-  </div>
-
-  <div id="ui" class="hidden">
-    <div id="albumTitleWrap">
-      <span id="albumTitle"></span><span id="albumTitleCursor">▋</span>
-    </div>
-    <button id="backShelf">← Volver al estante</button>
-  </div>
-
-  <div id="hint">Scroll o arrastra horizontalmente</div>
 
   <div id="cortina-transicion" class="cortina-contenedor">
     <img src="../../resources/cortina-000000.webp" alt="Cargando..." class="cortina-imagen" />
@@ -1313,7 +1355,6 @@
         item.discGroup.position.x += (targetDiscX - item.discGroup.position.x) * 0.09;
         item.discGroup.position.z += (targetDiscZ - item.discGroup.position.z) * 0.09;
         if (item.lidOpen && openProgress > 0.35) {
-          // Ligero ajuste de velocidad respecto a -0.025 para reducir barrido sin perder dinamismo
           item.discGroup.rotation.z -= 0.017;
         }
       });
@@ -1407,7 +1448,7 @@
         setTimeout(() => {
           void toggleBtn.offsetWidth;
           toggleBtn.classList.add('animar-entrada');
-        }, 350);
+        }, 400);
       }
 
       if (!document.getElementById('mophra-global-selection-style')) {
