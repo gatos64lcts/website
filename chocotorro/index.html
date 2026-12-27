@@ -124,19 +124,39 @@
       display: flex; flex-direction: column; align-items: flex-start; gap: 8px;
       z-index: 10;
       max-width: calc(100vw - 48px);
+      opacity: 1;
+      visibility: visible;
+      pointer-events: auto;
+      transition: opacity 0.25s ease, visibility 0s linear 0s;
     }
     #ui.hidden { display: none; }
+    #ui > * {
+      transform: translateY(0);
+      opacity: 1;
+      transition: transform 0.38s cubic-bezier(0.18, 0.89, 0.32, 1.05), opacity 0.24s ease;
+    }
+    #ui.is-entering > *,
+    #ui.is-closing > * {
+      transform: translateY(calc(100% + 44px));
+      opacity: 0;
+      pointer-events: none;
+    }
+    #ui:not(.is-closing) > *:nth-child(1) { transition-delay: 0.02s; }
+    #ui:not(.is-closing) > *:nth-child(2) { transition-delay: 0.10s; }
+    #ui.is-closing { pointer-events: none; }
+    #ui.is-closing > *:nth-child(1) { transition-delay: 0.06s; }
+    #ui.is-closing > *:nth-child(2) { transition-delay: 0s; }
 
-    /* Nombre del álbum sin sombra */
+    /* Nombre del álbum sin sombra (+10px) */
     #albumTitleWrap {
       display: inline-flex;
       align-items: center;
-      min-height: 40px;
+      min-height: 50px;
       text-shadow: none;
     }
     #albumTitle {
       font-family: 'RelicusMono', monospace;
-      font-size: 32px;
+      font-size: 42px;
       font-weight: 700;
       line-height: 1.15;
       letter-spacing: 0.1em;
@@ -148,7 +168,7 @@
     #albumTitleCursor {
       display: inline-block;
       color: #ffffff;
-      font-size: 26px;
+      font-size: 34px;
       margin-left: 4px;
       animation: mophraBlink 0.55s step-end infinite;
     }
@@ -539,9 +559,9 @@
       .mophra-typewriter-albums::after { font-size: 17px; }
       #viewControls { top: calc(52px + env(safe-area-inset-top)); right: 12px; }
       #ui { left: 16px; bottom: calc(16px + env(safe-area-inset-bottom)); gap: 6px; max-width: calc(100vw - 32px); }
-      #albumTitleWrap { min-height: 32px; }
-      #albumTitle { font-size: 24px; letter-spacing: 0.08em; }
-      #albumTitleCursor { font-size: 20px; }
+      #albumTitleWrap { min-height: 42px; }
+      #albumTitle { font-size: 34px; letter-spacing: 0.08em; }
+      #albumTitleCursor { font-size: 28px; }
       button, .btn-link { padding: 7px 10px; font-size: 11px; }
       #hint { display: none; }
     }
@@ -762,6 +782,30 @@
       viewControlsHideTimer = setTimeout(() => {
         viewControls.classList.add('hidden');
         viewControls.classList.remove('is-closing');
+      }, 420);
+    }
+
+    let uiBarHideTimer = null;
+    function showUiBar() {
+      clearTimeout(uiBarHideTimer);
+      uiBar.classList.remove('hidden');
+      uiBar.classList.remove('is-closing');
+      uiBar.classList.add('is-entering');
+      requestAnimationFrame(() => {
+        requestAnimationFrame(() => {
+          uiBar.classList.remove('is-entering');
+        });
+      });
+    }
+
+    function hideUiBar() {
+      clearTimeout(uiBarHideTimer);
+      if (uiBar.classList.contains('hidden')) return;
+      uiBar.classList.remove('is-entering');
+      uiBar.classList.add('is-closing');
+      uiBarHideTimer = setTimeout(() => {
+        uiBar.classList.add('hidden');
+        uiBar.classList.remove('is-closing');
       }, 420);
     }
 
@@ -1249,7 +1293,7 @@
 
       viewNow.href = item.album.url || DEFAULT_SITE_URL;
       showViewControls();
-      uiBar.classList.remove('hidden');
+      showUiBar();
       setAlbumTitleTypewriter(item.album.title);
       hint.style.display = 'none';
     }
@@ -1264,7 +1308,7 @@
 
       setAlbumTitleTypewriter('');
       hideViewControls();
-      uiBar.classList.add('hidden');
+      hideUiBar();
       hint.style.display = '';
     }
 
