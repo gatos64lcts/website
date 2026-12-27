@@ -86,8 +86,39 @@
       position: fixed; top: calc(56px + env(safe-area-inset-top)); right: 20px;
       display: flex; flex-direction: column; align-items: flex-end; gap: 6px;
       z-index: 10;
+      opacity: 1;
+      visibility: visible;
+      transform: translateX(0);
+      pointer-events: auto;
+      transition: opacity 0.25s ease, visibility 0s linear 0s;
     }
     #viewControls.hidden { display: none; }
+    #viewControls > * {
+      transform: translateX(0);
+      opacity: 1;
+      transition: transform 0.36s cubic-bezier(0.18, 0.89, 0.32, 1.05), opacity 0.24s ease;
+    }
+    #viewControls.is-entering > *,
+    #viewControls.is-closing > * {
+      transform: translateX(calc(100% + 36px));
+      opacity: 0;
+      pointer-events: none;
+    }
+    #viewControls:not(.is-closing) > *:nth-child(1) { transition-delay: 0.02s; }
+    #viewControls:not(.is-closing) > *:nth-child(2) { transition-delay: 0.06s; }
+    #viewControls:not(.is-closing) > *:nth-child(3) { transition-delay: 0.10s; }
+    #viewControls:not(.is-closing) > *:nth-child(4) { transition-delay: 0.14s; }
+    #viewControls:not(.is-closing) > *:nth-child(5) { transition-delay: 0.18s; }
+
+    #viewControls.is-closing {
+      pointer-events: none;
+    }
+    #viewControls.is-closing > *:nth-child(1) { transition-delay: 0.08s; }
+    #viewControls.is-closing > *:nth-child(2) { transition-delay: 0.06s; }
+    #viewControls.is-closing > *:nth-child(3) { transition-delay: 0.04s; }
+    #viewControls.is-closing > *:nth-child(4) { transition-delay: 0.02s; }
+    #viewControls.is-closing > *:nth-child(5) { transition-delay: 0s; }
+
     #ui {
       position: fixed; left: 24px; bottom: calc(22px + env(safe-area-inset-bottom));
       display: flex; flex-direction: column; align-items: flex-start; gap: 8px;
@@ -710,6 +741,30 @@
       }, 55);
     }
 
+    let viewControlsHideTimer = null;
+    function showViewControls() {
+      clearTimeout(viewControlsHideTimer);
+      viewControls.classList.remove('hidden');
+      viewControls.classList.remove('is-closing');
+      viewControls.classList.add('is-entering');
+      requestAnimationFrame(() => {
+        requestAnimationFrame(() => {
+          viewControls.classList.remove('is-entering');
+        });
+      });
+    }
+
+    function hideViewControls() {
+      clearTimeout(viewControlsHideTimer);
+      if (viewControls.classList.contains('hidden')) return;
+      viewControls.classList.remove('is-entering');
+      viewControls.classList.add('is-closing');
+      viewControlsHideTimer = setTimeout(() => {
+        viewControls.classList.add('hidden');
+        viewControls.classList.remove('is-closing');
+      }, 420);
+    }
+
     const scene = new THREE.Scene();
     scene.background = new THREE.Color(0xF5260A);
 
@@ -1193,7 +1248,7 @@
       targetCamZ = getInspectCamZ();
 
       viewNow.href = item.album.url || DEFAULT_SITE_URL;
-      viewControls.classList.remove('hidden');
+      showViewControls();
       uiBar.classList.remove('hidden');
       setAlbumTitleTypewriter(item.album.title);
       hint.style.display = 'none';
@@ -1208,7 +1263,7 @@
       targetCamZ = SHELF_CAM_Z;
 
       setAlbumTitleTypewriter('');
-      viewControls.classList.add('hidden');
+      hideViewControls();
       uiBar.classList.add('hidden');
       hint.style.display = '';
     }
